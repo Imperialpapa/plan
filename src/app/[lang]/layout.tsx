@@ -9,9 +9,11 @@ import { isLocale, LOCALES } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
 import "./globals.css";
 
+// Korean comes in hundreds of small files. The browser fetches the ones a page
+// needs; preloading would make every page fetch almost all of them.
 const sans = IBM_Plex_Sans_KR({
   weight: ["400", "500", "700"],
-  subsets: ["latin"],
+  preload: false,
   variable: "--font-sans",
 });
 const numerals = Barlow_Condensed({
