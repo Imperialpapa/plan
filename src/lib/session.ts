@@ -12,6 +12,9 @@ import { loadGoals } from "./store";
 
 export const getSession = cache(async () => {
   const requestHeaders = await headers();
+  // Ask the database only during a real visit. Prefetching a page doesn't wait for the answer, so the
+  // server could be put to sleep with a half-open connection, and the query would fail when it wakes up.
+  await io();
   return (await getAuth()).api.getSession({ headers: requestHeaders });
 });
 

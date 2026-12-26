@@ -18,7 +18,10 @@ async function connect(): Promise<Db> {
       import("pg"),
       import("@vercel/functions"),
     ]);
-    const pool = new Pool({ connectionString: url });
+    // Hosted databases hand out sslmode=require. pg checks the certificate for that as well, but logs a
+    // warning on every start that it will stop doing so. verify-full asks for the check by name.
+    const connectionString = url.replace(/^(?!.*uselibpqcompat)(.*[?&]sslmode=)require\b/, "$1verify-full");
+    const pool = new Pool({ connectionString });
     // The next query opens a new connection. Without a listener this error would end the process.
     pool.on("error", (error) => console.error("An idle database connection was lost:", error.message));
     // On Vercel, closes idle connections before the server is put to sleep.
