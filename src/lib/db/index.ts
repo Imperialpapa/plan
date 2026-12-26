@@ -13,8 +13,17 @@ export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
 async function connect(): Promise<Db> {
   const url = process.env.DATABASE_URL;
   if (url) {
-    const [{ drizzle }, { Pool }] = await Promise.all([import("drizzle-orm/node-postgres"), import("pg")]);
-    return drizzle({ client: new Pool({ connectionString: url }), schema });
+    const [{ drizzle }, { Pool }, { attachDatabasePool }] = await Promise.all([
+      import("drizzle-orm/node-postgres"),
+      import("pg"),
+      import("@vercel/functions"),
+    ]);
+    const pool = new Pool({ connectionString: url });
+    // The next query opens a new connection. Without a listener this error would end the process.
+    pool.on("error", (error) => console.error("An idle database connection was lost:", error.message));
+    // On Vercel, closes idle connections before the server is put to sleep.
+    attachDatabasePool(pool);
+    return drizzle({ client: pool, schema });
   }
   if (process.env.VERCEL) {
     throw new Error("DATABASE_URL is not set. The embedded database only works on a machine with a disk.");
