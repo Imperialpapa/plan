@@ -1,0 +1,161 @@
+.tape {
+  --day: 46px;
+  --face: 92px;
+  position: relative;
+  height: 106px;
+  background: var(--tape);
+}
+
+.strip {
+  position: relative;
+  display: flex;
+  height: 100%;
+  overflow: auto hidden;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.strip::-webkit-scrollbar {
+  display: none;
+}
+
+.day {
+  position: relative;
+  flex: 0 0 var(--day);
+  text-decoration: none;
+}
+
+/* Holds the chosen day in the middle from the first paint until the script takes over. */
+.strip:not([data-ready]) {
+  scroll-snap-type: x mandatory;
+}
+
+.day[aria-current] {
+  scroll-snap-align: center;
+}
+
+.face {
+  position: relative;
+  display: grid;
+  grid-template-rows: 18px 32px 18px;
+  justify-items: center;
+  align-content: end;
+  height: var(--face);
+  padding-bottom: 6px;
+  /* Long mark where the day starts, short marks through it. */
+  background:
+    linear-gradient(to right, var(--ink) 2px, transparent 2px) 0 0 / 100% 20px no-repeat,
+    linear-gradient(to right, var(--ink) 1px, transparent 1px) 0 0 / 25% 9px repeat-x;
+}
+
+.day:hover .face {
+  background-color: #ffdc6b;
+}
+
+.month {
+  color: var(--mark-deep);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.number {
+  font-family: var(--numerals);
+  font-size: 1.875rem;
+  font-weight: 600;
+  line-height: 32px;
+}
+
+.weekday {
+  font-size: 0.75rem;
+  line-height: 18px;
+}
+
+.day[data-sunday] .number,
+.day[data-sunday] .weekday {
+  color: var(--mark-deep);
+}
+
+/* Today carries the same red line as every goal does. */
+.day[data-today]::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -1px;
+  z-index: 2;
+  width: 4px;
+  background: var(--mark);
+}
+
+.day[aria-current] .face {
+  background-color: var(--ink);
+  background-image: none;
+}
+
+/* The next tick would look like a chip out of the dark block. */
+.day[aria-current] + .day .face {
+  background-size:
+    0 0,
+    25% 9px;
+}
+
+.day[aria-current] :is(.number, .weekday, .month) {
+  color: var(--tape);
+}
+
+.day:focus-visible {
+  z-index: 3;
+  outline-offset: -3px;
+}
+
+.day[aria-current]:focus-visible {
+  outline-color: var(--paper);
+}
+
+.flag {
+  position: absolute;
+  top: 0;
+  width: 14px;
+  height: 11px;
+  background: var(--mark);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+/* A pale track on days with something planned, inked over as it gets done. */
+.line {
+  position: absolute;
+  inset: auto 0 0;
+  height: 8px;
+  background: rgb(23 53 47 / 0.2);
+}
+
+.line span {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+}
+
+.pull {
+  position: absolute;
+  inset: 0 0 auto auto;
+  z-index: 4;
+  display: none;
+  place-items: center;
+  width: 56px;
+  height: var(--face);
+  padding: 0;
+  border: 0;
+  background: linear-gradient(to left, var(--tape) 60%, transparent);
+}
+
+.pull:first-child {
+  inset: 0 auto auto 0;
+  transform: scaleX(-1);
+}
+
+/* Fingers can pull the tape itself. */
+@media (hover: hover) and (min-width: 600px) {
+  .pull {
+    display: grid;
+  }
+}

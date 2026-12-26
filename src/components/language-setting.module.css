@@ -1,0 +1,12 @@
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.options [aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--tape);
+  box-shadow: inset 0 0 0 1px var(--ink);
+  font-weight: 700;
+}

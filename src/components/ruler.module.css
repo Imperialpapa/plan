@@ -1,0 +1,73 @@
+.ruler {
+  --part: calc(100% / var(--parts));
+  position: relative;
+  height: 24px;
+}
+
+.ticks {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 10px;
+  border-right: 1px solid var(--ink-soft);
+  background:
+    linear-gradient(to right, var(--ink-soft) 1px, transparent 1px) 0 0 / calc(var(--part) * var(--tall)) 10px repeat-x,
+    linear-gradient(to right, #9fb1ab 1px, transparent 1px) 0 100% / var(--part) 5px repeat-x;
+}
+
+.track {
+  position: absolute;
+  inset: 12px 0 auto;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 0 3px 3px 0;
+  background: var(--wash);
+}
+
+.fill,
+.gap {
+  position: absolute;
+  inset-block: 0;
+}
+
+.fill {
+  left: 0;
+  width: calc(var(--value) * 100%);
+  border-radius: 0 3px 3px 0;
+  background: var(--ink);
+}
+
+.ruler[data-done] .fill {
+  background: var(--good);
+}
+
+/* What is missing to be where the plan says. */
+.gap {
+  left: calc(var(--value) * 100%);
+  width: calc((var(--now) - var(--value)) * 100%);
+  background: repeating-linear-gradient(135deg, var(--mark) 0 2px, #f3cfc8 2px 6px);
+}
+
+.now {
+  position: absolute;
+  inset: 0 auto 0 calc(var(--now) * 100%);
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 0 0 2px 2px;
+  background: var(--mark);
+  /* Keeps the line readable where it crosses the bar. */
+  box-shadow: 0 0 0 1.5px var(--paper);
+}
+
+@media (forced-colors: active) {
+  .fill {
+    background: CanvasText;
+  }
+
+  .now {
+    background: Highlight;
+  }
+
+  .track {
+    border: 1px solid CanvasText;
+  }
+}

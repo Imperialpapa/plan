@@ -1,0 +1,23 @@
+.switch {
+  display: inline-flex;
+}
+
+.switch button {
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.switch button:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.switch button[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}

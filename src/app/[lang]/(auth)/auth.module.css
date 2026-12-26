@@ -1,0 +1,73 @@
+.band {
+  /* The logo is yellow too, so here it sits on white. */
+  --brand-tile: var(--paper);
+  background: var(--tape);
+  /* The printed edge of the tape. */
+  background-image:
+    linear-gradient(to right, var(--ink) 2px, transparent 2px), linear-gradient(to right, var(--ink) 1px, transparent 1px);
+  background-position:
+    0 100%,
+    0 100%;
+  background-repeat: repeat-x;
+  background-size:
+    80px 24px,
+    16px 12px;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 60px;
+}
+
+.bar button {
+  color: var(--ink);
+}
+
+.intro {
+  display: grid;
+  gap: 12px;
+  padding-block: clamp(32px, 7vw, 72px) clamp(64px, 9vw, 104px);
+}
+
+.intro h1 {
+  font-size: clamp(2rem, 1.2rem + 3.6vw, 3.5rem);
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+
+.intro p {
+  max-width: 34em;
+  font-size: 1.0625rem;
+}
+
+.columns {
+  display: grid;
+  gap: 56px clamp(40px, 8vw, 112px);
+  padding-block: 40px 72px;
+}
+
+.sample {
+  display: grid;
+  align-content: start;
+  gap: 28px;
+}
+
+.sampleGoal {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 6px 16px;
+}
+
+.sampleGoal > :nth-child(n + 3) {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 800px) {
+  .columns {
+    grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+    padding-block: 56px 96px;
+  }
+}

@@ -1,0 +1,48 @@
+.days {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  height: 24px;
+}
+
+.day {
+  position: relative;
+  border-left: 1px solid var(--ink-soft);
+  background: linear-gradient(var(--line), var(--line)) 0 100% / 100% 2px no-repeat;
+}
+
+.day:last-child {
+  border-right: 1px solid var(--ink-soft);
+}
+
+.day::after {
+  content: "";
+  position: absolute;
+  /* Covers the tick to its left, so days in a row become one line. */
+  inset: 12px 0 0 -1px;
+}
+
+.day[data-state="open"]::after {
+  left: 0;
+  background: var(--wash);
+}
+
+.day[data-state="done"]::after {
+  background: var(--ink);
+}
+
+.day[data-today]::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -2px;
+  z-index: 1;
+  width: 3px;
+  background: var(--mark);
+  box-shadow: 0 0 0 1.5px var(--paper);
+}
+
+@media (forced-colors: active) {
+  .day[data-state="done"]::after {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}

@@ -1,0 +1,290 @@
+:root {
+  /* A tape measure: yellow steel, dark print, red marks. */
+  --tape: #ffcd2e;
+  --ink: #17352f;
+  --ink-soft: #4f6963;
+  --line: #d3ddd9;
+  /* Edges of controls: 3:1 against the page. */
+  --edge: #80948d;
+  --wash: #edf2f0;
+  --paper: #ffffff;
+  --mark: #c5301a;
+  --mark-deep: #a82412;
+  --good: #14735a;
+
+  /* How much of a day got done, light to dark. */
+  --step-1: #86bcab;
+  --step-2: #4f9a85;
+  --step-3: #17594a;
+
+  --sans: var(--font-sans), system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --numerals: var(--font-numerals), var(--sans);
+
+  --gutter: clamp(16px, 4vw, 32px);
+  --radius: 6px;
+  --nav-height: 64px;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  /* Korean breaks between words, not inside them. */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(1.625rem, 1.3rem + 1.4vw, 2.125rem);
+  font-weight: 700;
+}
+
+h2 {
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+
+h3 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+summary {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 1080px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.narrow {
+  max-width: 720px;
+}
+
+.page {
+  padding-block: 32px 64px;
+}
+
+.soft {
+  color: var(--ink-soft);
+}
+
+.small {
+  font-size: 0.875rem;
+}
+
+.hidden-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A section heading with a rule under it, and room for a link or a figure on the right. */
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--ink);
+}
+
+/* ---- Buttons ---- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+}
+
+.button:hover {
+  border-color: var(--ink);
+}
+
+.button.primary {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.button.primary:hover {
+  background: #0f2722;
+}
+
+.button.danger {
+  border-color: var(--mark);
+  background: var(--mark);
+  color: var(--paper);
+}
+
+.button.danger:hover {
+  background: var(--mark-deep);
+}
+
+.button.compact {
+  min-height: 40px;
+  padding: 6px 12px;
+  font-size: 0.9375rem;
+}
+
+.button:disabled {
+  opacity: 0.55;
+}
+
+/* ---- Fields ---- */
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field > label,
+.legend {
+  padding: 0;
+  font-weight: 500;
+}
+
+.input {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+textarea.input {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.input::placeholder {
+  color: #62776f;
+  opacity: 1;
+}
+
+.input:focus {
+  border-color: var(--ink);
+  outline: 2px solid var(--ink);
+  outline-offset: 0;
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--mark);
+}
+
+.error {
+  color: var(--mark-deep);
+  font-size: 0.9375rem;
+}
+
+.skip-link {
+  position: fixed;
+  inset: 8px auto auto 8px;
+  z-index: 20;
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--paper);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* ---- Placeholder blocks while a page loads ---- */
+
+.bone {
+  border-radius: var(--radius);
+  background: var(--wash);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bone {
+    animation: breathe 1.4s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.45;
+  }
+}

@@ -1,0 +1,33 @@
+.event {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 4px 16px;
+  padding-block: 14px;
+}
+
+.event + .event {
+  border-top: 1px solid var(--line);
+}
+
+.countdown {
+  font-family: var(--numerals);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.body {
+  display: grid;
+  gap: 4px;
+}
+
+.title {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.title:hover {
+  text-decoration: underline;
+}

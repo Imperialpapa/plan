@@ -1,0 +1,22 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 28px;
+  min-height: 60px;
+}
+
+/* Room for the menu bar at the bottom of the screen. */
+.main {
+  padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 800px) {
+  .header {
+    min-height: 68px;
+  }
+
+  .main {
+    padding-bottom: 0;
+  }
+}

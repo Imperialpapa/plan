@@ -1,0 +1,14 @@
+.page {
+  display: grid;
+  gap: 48px;
+}
+
+.page section {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+
+.page section > :first-child {
+  justify-self: stretch;
+}

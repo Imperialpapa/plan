@@ -1,0 +1,33 @@
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.form :global(.input) {
+  min-height: 40px;
+  padding-block: 6px;
+}
+
+.date {
+  width: auto;
+}
+
+.amount {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.amount :global(.input) {
+  width: 104px;
+  text-align: right;
+}
+
+.unit {
+  color: var(--ink-soft);
+}
+
+.error {
+  flex-basis: 100%;
+}
