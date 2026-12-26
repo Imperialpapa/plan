@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { useHereOnly } from "@/lib/device/use-device";
 import type { I18n } from "@/lib/i18n";
+import { goalPath } from "@/lib/paths";
 import { type Entry, getProgress, isRepeating, overallRate } from "@/lib/plan";
 import styles from "./goal-row.module.css";
 import { GoalRuler } from "./goal-ruler";
@@ -26,6 +28,7 @@ export function GoalRow({ i18n, entry, today, note, message, actions, isBrief }:
   const status = getStatus(i18n, entry, progress, today);
 
   const kept = overallRate(entry, today);
+  const smallPrint = [note, useHereOnly()(goal.id) && t.reach.here].filter(Boolean).join(", ");
 
   let amount = "";
   if (isRepeating(goal)) amount = kept.scheduled ? fmt.percent(kept.done / kept.scheduled) : "";
@@ -36,12 +39,12 @@ export function GoalRow({ i18n, entry, today, note, message, actions, isBrief }:
   return (
     <li className={styles.row}>
       <div className={styles.head}>
-        <Link href={`/plans/${goal.id}`} className={styles.title}>
+        <Link href={goalPath(goal.id)} className={styles.title}>
           {goal.title}
         </Link>
         {amount && <span className={styles.amount}>{amount}</span>}
       </div>
-      {note && <p className="soft small">{note}</p>}
+      {smallPrint && <p className="soft small">{smallPrint}</p>}
       {!isBrief && <GoalRuler i18n={i18n} entry={entry} progress={progress} today={today} />}
       <div className={styles.foot}>
         <p className={styles.status} data-tone={message ? "plain" : status.tone}>

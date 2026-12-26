@@ -1,8 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { carryOverAction, setClosedAction, setLogAction } from "@/lib/actions";
 import { diffDays, yearOf } from "@/lib/dates";
+import { carryOver, setClosed, setLog } from "@/lib/device/actions";
 import type { I18n } from "@/lib/i18n";
+import { editPath } from "@/lib/paths";
 import type { Attention } from "@/lib/plan";
 import { ActionButton } from "./action-button";
 import { GoalRow } from "./goal-row";
@@ -73,11 +74,11 @@ function getActions({ t }: I18n, item: Attention, today: string): ReactNode {
   const words = t.attention;
   const { goal } = item.entry;
   const close = (label: string) => (
-    <ActionButton action={setClosedAction.bind(null, goal.id, true)}>{label}</ActionButton>
+    <ActionButton action={() => setClosed(goal.id, true)}>{label}</ActionButton>
   );
   const done = (date: string) =>
     goal.metric === "check" && (
-      <ActionButton action={setLogAction.bind(null, goal.id, date, 1)} className="button compact primary">
+      <ActionButton action={() => setLog(goal.id, date, 1)} className="button compact primary">
         {words.didIt}
       </ActionButton>
     );
@@ -89,7 +90,7 @@ function getActions({ t }: I18n, item: Attention, today: string): ReactNode {
         <>
           {/* Saved under the last day it was planned for, not under today. */}
           {done(goal.endDate)}
-          {carry && <ActionButton action={carryOverAction.bind(null, goal.id)}>{carry}</ActionButton>}
+          {carry && <ActionButton action={() => carryOver(goal.id)}>{carry}</ActionButton>}
           {close(goal.kind === "day" ? words.drop : words.wrapUp)}
         </>
       );
@@ -98,7 +99,7 @@ function getActions({ t }: I18n, item: Attention, today: string): ReactNode {
       return <LogForm goalId={goal.id} title={goal.title} unit={goal.unit} today={today} />;
     case "slipping":
       return (
-        <Link href={`/plans/${goal.id}/edit`} className="button compact">
+        <Link href={editPath(goal.id)} className="button compact">
           {words.changeDays}
         </Link>
       );

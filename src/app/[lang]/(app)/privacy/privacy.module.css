@@ -1,0 +1,55 @@
+.policy {
+  display: grid;
+  gap: 16px;
+}
+
+.policy h2 {
+  margin-top: 28px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.policy h3 {
+  margin-top: 12px;
+}
+
+.policy ul {
+  display: grid;
+  gap: 8px;
+  padding-left: 1.2em;
+  list-style: disc;
+}
+
+.policy li::marker {
+  color: var(--ink-soft);
+}
+
+.draft {
+  padding: 14px 18px;
+  border: 1.5px solid var(--mark);
+  border-radius: var(--radius);
+}
+
+.facts > div {
+  display: grid;
+  gap: 2px 20px;
+  padding-block: 12px;
+}
+
+.facts > div + div {
+  border-top: 1px solid var(--line);
+}
+
+.facts dt {
+  font-weight: 700;
+}
+
+.facts dd {
+  margin: 0;
+}
+
+@media (min-width: 640px) {
+  .facts > div {
+    grid-template-columns: 11em minmax(0, 1fr);
+  }
+}

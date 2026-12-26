@@ -1,14 +1,15 @@
-import Link from "next/link";
-import { getI18n } from "@/lib/i18n/server";
+"use client";
 
-export async function GoalMissing() {
-  const { t } = await getI18n();
+import Link from "next/link";
+import { useI18n } from "@/lib/i18n/client";
+import styles from "./goal-missing.module.css";
+
+export function GoalMissing() {
+  const { t } = useI18n();
   return (
-    <div>
+    <div className={styles.missing}>
       <h2>{t.goal.missing}</h2>
-      <p className="soft" style={{ marginBlock: "4px 20px" }}>
-        {t.goal.missingHint}
-      </p>
+      <p className="soft">{t.goal.missingHint}</p>
       <Link href="/plans" className="button">
         {t.nav.plans}
       </Link>

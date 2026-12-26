@@ -21,33 +21,89 @@ export const en: Dictionary = {
     save: "Save",
     cancel: "Cancel",
     optional: "optional",
-    failed: "Couldn't save. Check your connection and try again.",
+    failed: "Couldn't save. Check that this device has free space, then try again.",
+    privacy: "Privacy policy",
   },
 
   kind: { year: "Yearly", month: "Monthly", day: "Daily", event: "Event" },
 
+  reach: {
+    ask: "Where do you want to see it?",
+    all: "All my devices",
+    allHint: "Encrypted, so your phone and computer show the same",
+    here: "This device only",
+    hereHint: "Never sent to the server",
+    stepsToo: (count) => `The ${s(count, "smaller goal")} under it will stay on this device too.`,
+  },
+
   auth: {
-    headline: "Where are you on your plan?",
-    intro: "Write down what you want from this year, this month and today. Notch shows how far you've come and what it takes to get there.",
+    headline: "Write it on your phone, pick it up on your computer",
+    intro:
+      "Goals you share are encrypted on this device before they go to your other ones. The server can't read them. On a single device you don't need an account.",
     loginTitle: "Log in",
     signupTitle: "Sign up",
-    name: "Name",
     email: "Email",
     password: "Password",
-    passwordHint: (min) => `At least ${min} characters`,
+    passwordHint: (min) => `At least ${min} characters. It is the key to your goals, so nobody can recover it for you.`,
+    sharesNew: "Where do you want to see goals you add from now on?",
+    sharesExisting: (count) =>
+      `Where do you want to see the ${count === 1 ? "goal" : `${count} goals`} you already have?`,
+    changeLater: "You can change this in the settings at any time, or decide goal by goal.",
+    age: "You must be at least 14 to sign up.",
     login: "Log in",
-    signup: "Create account",
+    signup: "Sign up and share",
     newHere: "New here?",
     haveAccount: "Already have an account?",
-    errors: {
-      credentials: "That email and password don't match.",
-      emailTaken: "That email already has an account. Log in instead.",
-      email: "Check the email address.",
-      password: (min) => `Use at least ${min} characters for the password.`,
-      name: "Enter your name.",
-      tooMany: "Too many attempts. Wait a moment, then try again.",
-      failed: "Couldn't connect. Try again in a moment.",
+    checkEmail: "Check the email address.",
+    checkPassword: (min) => `Use at least ${min} characters for the password.`,
+    serverTitle: "All the server keeps",
+    server: {
+      email: { name: "Your email", what: "To log you in." },
+      secret: { name: "A login check", what: "Made from your password on this device. The password itself is never sent." },
+      copy: { name: "Encrypted goals", what: "Only the ones you share. They open only on devices that know the password." },
     },
+    forgotTitle: "If you forget the password",
+    forgot:
+      "Your plans are still on the devices you used. On one that is logged in, delete the account in the settings, then sign up again to share them again. If none is logged in, sign up with another email. If no device has your plans any more, they can't be recovered.",
+  },
+
+  problem: {
+    offline: "Couldn't reach the internet. Check your connection and try again.",
+    login: "You've been logged out. Log in again first.",
+    credentials: "That email and password don't match.",
+    emailTaken: "That email already has an account. Log in instead.",
+    tooMany: "Too many attempts. Wait a moment, then try again.",
+    unreadable: "Couldn't open the shared goals. Reload the page and try again.",
+    failed: "Couldn't connect. Try again in a moment.",
+  },
+
+  oldAccount: {
+    link: "Get your plans from an older account",
+    title: "Get plans from an older account",
+    intro: "Plans used to be kept on the server. Log in with the account you made back then to move them to this device.",
+    password: "This is the old way to log in, so this once your password is sent to the server.",
+    submit: "Get my plans",
+    leftTitle: "Your older account is still on the server",
+    left: (count) =>
+      `${count ? `${s(count, "goal")} moved to this device. ` : ""}Plans are now kept on your devices, so the account and the plans on the server can go.`,
+    remove: "Delete from the server",
+    removed: "The older account and its plans are gone from the server.",
+    replaced: "The older account and its plans will be deleted from the server. The plans moved to this device stay here.",
+  },
+
+  notes: {
+    hereOnly: "Plans are kept on this device and never sent to the server. Everything works without an account.",
+    share: "See them on phone and computer",
+    paused: "You've been logged out, so nothing is shared with your other devices.",
+    logInAgain: "Log in again",
+    undecidedTitle: (count) => (count === 1 ? "Share the goal that was on this device?" : `Share the ${count} goals that were on this device?`),
+    undecided: "Until you decide, they stay on this device.",
+    shareThem: "Share",
+    keepThem: "Keep on this device",
+    safariPhone:
+      "Safari may delete what a site stored after 7 days without a visit. Tap the share button, choose “Add to Home Screen”, and write your plans in the app you open from there. Those are kept.",
+    safariComputer:
+      "Safari may delete what a site stored after 7 days without a visit. Turn on sharing, or save your plans to a file.",
     sampleTitle: "What you'll see",
     sampleNow: "The red line marks where you'd be by today.",
     samples: {
@@ -188,7 +244,7 @@ export const en: Dictionary = {
     perDay: (amount) => `${amount} a day`,
     kept: (done, scheduled) => `${done} of ${scheduled} times so far`,
     missing: "Goal not found",
-    missingHint: "It may have been deleted, or it belongs to another account.",
+    missingHint: "It may have been deleted, or it is only on another device.",
   },
 
   form: {
@@ -232,6 +288,7 @@ export const en: Dictionary = {
     unitPlaceholder: "books, km, $",
     parent: "Part of",
     noParent: "Nothing",
+    unseenParent: "A goal on another device",
     note: "Note",
     create: "Add goal",
     locked: "This goal has entries, so how it's measured and whether it repeats can't change.",
@@ -243,7 +300,7 @@ export const en: Dictionary = {
       repeat: "None of those days fall in the period. Change the days or the dates.",
       target: "Enter a number above 0.",
       parent: "This goal can't go under that one. Pick another.",
-      failed: "Couldn't save. Try again in a moment.",
+      notFound: "This goal has been deleted in the meantime.",
     },
   },
 
@@ -274,22 +331,54 @@ export const en: Dictionary = {
 
   settings: {
     title: "Settings",
-    account: "Account",
     language: "Language",
     languageHint: "If your device uses a language other than Korean or English, you'll see English.",
+
+    sharing: "Sharing between devices",
+    sharingOff: "All your plans are on this device only. Sign up with an email to see the same plans on your phone and computer.",
+    sharingOn: "Turn on sharing",
+    account: (email) => `Sharing as ${email}.`,
+    state: {
+      done: "Changes show up on your other devices by themselves.",
+      offline: "You're offline. Changes will be shared once you're connected.",
+      unreadable: "Another device uses a newer version. Reload this page.",
+      paused: "You've been logged out, so sharing has stopped. Your plans are still on this device.",
+      failed: "Couldn't share just now. It will be tried again by itself.",
+    },
+    counts: (shared, here) => `${shared} shared, ${here} on this device only`,
+    sharesNew: "Where do you want to see goals you add from now on?",
+    shareAll: "Share everything",
+    shareAllAsk: (here) =>
+      `The ${here === 1 ? "goal" : `${here} goals`} kept on this device will show up on your other devices. Share everything?`,
+    keepAll: "Keep everything on this device",
+    keepAllAsk: "Your goals will be deleted from the server and your other devices, and stay on this one. Go ahead?",
+
     logout: "Log out",
+    logoutAsk: "Logging out stops sharing on this device. What should happen to the plans on it?",
+    logoutLoses: (here) =>
+      `If you delete them, the ${here === 1 ? "goal" : `${here} goals`} kept only on this device can't be recovered.`,
+    logoutKeep: "Log out, keep plans",
+    logoutErase: "Log out, delete plans",
     remove: "Delete account",
-    removeHint: "Every goal and entry goes with it. This can't be undone.",
-    removeStart: "Delete my account",
-    removePassword: "Enter your password to confirm",
-    removeYes: "Delete everything",
-    wrongPassword: "That password isn't right.",
+    removeAsk:
+      "Your email, login and encrypted goals will be deleted from the server, and sharing ends. Your plans stay on the devices they are on. Delete the account?",
+    removed: "The account is gone. Your plans are still on this device.",
+
+    storage: "Plans on this device",
+    storageHint: "Plans are stored inside this browser. Clearing its site data or removing the app deletes them.",
+    backup: "Save to a file",
+    restore: "Load from a file",
+    backupHint: "The file isn't encrypted, so keep it where nobody else can read it.",
+    restored: (count) => `Loaded ${s(count, "goal")}.`,
+    notBackup: "That file wasn't saved by this app.",
+    erase: "Delete everything",
+    eraseAsk: "Delete every goal and entry on this device? This can't be undone.",
   },
 
   error: {
     title: "This page didn't load",
-    hint: "Try again in a moment. Your plans are safe.",
-    retry: "Try again",
+    hint: "It won't open if the browser keeps sites from storing anything. In a private window, use a regular one instead. Your plans are safe.",
+    retry: "Open again",
     notFound: "There's no page here",
     notFoundHint: "The address may have changed or been mistyped.",
     home: "Go to today",

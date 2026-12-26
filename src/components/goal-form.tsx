@@ -2,17 +2,21 @@
 
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
-import { saveGoalAction, type SaveGoalResult } from "@/lib/actions";
 import { parseAmount } from "@/lib/amount";
 import { EVERY_DAY, hasWeekday, monthEnd, monthOf, monthStart, yearEnd, yearOf, yearStart } from "@/lib/dates";
 import { habitEnd, startWithin, yearToPlan } from "@/lib/defaults";
+import { saveGoal, type SaveResult } from "@/lib/device/actions";
+import { stepsUnder } from "@/lib/device/goals";
+import { useDevice } from "@/lib/device/use-device";
 import type { GoalInput } from "@/lib/goal-input";
 import { useI18n } from "@/lib/i18n/client";
 import { WEEK_ORDER } from "@/lib/i18n/format";
 import { NOTE_MAX, TITLE_MAX, UNIT_MAX } from "@/lib/limits";
+import { goalPath } from "@/lib/paths";
 import { canContain, type Kind, KINDS, type Metric, METRICS } from "@/lib/plan";
 import { Choice, Choices } from "./choices";
 import styles from "./goal-form.module.css";
+import { ReachChoice } from "./reach-choice";
 import { useAction } from "./use-action";
 
 export type ParentOption = { id: string; kind: Kind; label: string };
@@ -27,7 +31,7 @@ type GoalFormProps = {
   isLocked: boolean;
 };
 
-type Errors = Extract<SaveGoalResult, { ok: false }>["errors"];
+type Errors = Extract<SaveResult, { ok: false }>["errors"];
 
 /** Last year to five years ahead, plus the one already chosen. */
 const getYears = (thisYear: number, chosen: number) =>
@@ -70,6 +74,13 @@ function Fields({ goalId, initial, parents, today, isLocked, onSaved }: GoalForm
   const [unit, setUnit] = useState(initial.unit);
   const [parentId, setParentId] = useState(initial.parentId ?? "");
   const [note, setNote] = useState(initial.note);
+  const [pickedReach, setPickedReach] = useState<boolean | null>(null);
+
+  // Known from the start, so the page of a new goal can be fetched while the person is still writing.
+  const [newId] = useState(() => crypto.randomUUID());
+  useEffect(() => {
+    if (goalId === null) router.prefetch(goalPath(newId));
+  }, [goalId, newId, router]);
 
   useEffect(() => {
     form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
@@ -79,7 +90,17 @@ function Fields({ goalId, initial, parents, today, isLocked, onSaved }: GoalForm
   const metrics = METRICS.filter((m) => m !== "children" || kind !== "day");
   const chosenMetric = metrics.includes(metric) ? metric : "check";
   const allowedParents = parents.filter((p) => canContain(p.kind, kind));
-  const chosenParent = allowedParents.some((p) => p.id === parentId) ? parentId : "";
+  // It may be on another device only. Then it stays until the person picks something else.
+  const isUnseen = parentId !== "" && !parents.some((p) => p.id === parentId);
+  const chosenParent = isUnseen || allowedParents.some((p) => p.id === parentId) ? parentId : "";
+
+  // Until the person says otherwise, a new goal stays on this device when the goal it belongs to does.
+  const { goals, share } = useDevice();
+  const usualReach = goalId
+    ? goals.get(goalId)?.isShared === true
+    : share?.sharesNew.value === true && goals.get(chosenParent)?.isShared !== false;
+  const isShared = pickedReach ?? usualReach;
+  const steps = goalId && usualReach && !isShared ? stepsUnder(goals, goalId).length : 0;
 
   function getPeriod(): Pick<GoalInput, "startDate" | "endDate"> {
     // While its last day stays the same, an edited goal keeps the day it first started on.
@@ -125,11 +146,12 @@ function Fields({ goalId, initial, parents, today, isLocked, onSaved }: GoalForm
       unit,
     };
     run(async () => {
-      const result = await saveGoalAction(goalId, input);
+      const goal = { id: goalId ?? newId, isNew: goalId === null };
+      const result = await saveGoal(goal, input, isShared);
       if (!result.ok) return setErrors(result.errors);
       const isTask = kind === "day" && !repeats && goalId === null;
       onSaved();
-      router.push(!isTask ? `/plans/${result.id}` : endDate === today ? "/" : `/?date=${endDate}`);
+      router.push(!isTask ? goalPath(goal.id) : endDate === today ? "/" : `/?date=${endDate}`);
     });
   }
 
@@ -206,7 +228,7 @@ function Fields({ goalId, initial, parents, today, isLocked, onSaved }: GoalForm
       </div>
 
       {kind === "day" && (
-        <Choices legend={words.how} className={styles.halves} isDisabled={isLocked}>
+        <Choices legend={words.how} isDisabled={isLocked}>
           <Choice name={`${id}-how`} checked={!repeats} onSelect={() => setRepeats(false)} label={words.once} />
           <Choice name={`${id}-how`} checked={repeats} onSelect={() => setRepeats(true)} label={words.repeat} />
         </Choices>
@@ -320,7 +342,7 @@ function Fields({ goalId, initial, parents, today, isLocked, onSaved }: GoalForm
         </div>
       )}
 
-      {allowedParents.length > 0 && (
+      {(allowedParents.length > 0 || isUnseen) && (
         <div className="field">
           <label htmlFor={`${id}-parent`}>
             {words.parent} <span className="soft small">({t.common.optional})</span>
@@ -333,6 +355,7 @@ function Fields({ goalId, initial, parents, today, isLocked, onSaved }: GoalForm
             {...describe("parent")}
           >
             <option value="">{words.noParent}</option>
+            {isUnseen && <option value={parentId}>{words.unseenParent}</option>}
             {allowedParents.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.label}
@@ -358,9 +381,16 @@ function Fields({ goalId, initial, parents, today, isLocked, onSaved }: GoalForm
         {problem("note", words.errors.noteLong(NOTE_MAX))}
       </div>
 
+      {share && (
+        <div className={styles.reach}>
+          <ReachChoice legend={t.reach.ask} isShared={isShared} onSelect={setPickedReach} />
+          {steps > 0 && <p className="soft small">{t.reach.stepsToo(steps)}</p>}
+        </div>
+      )}
+
       {(errors.form || errors.metric) && (
         <p className="error" role="alert">
-          {errors.form === "locked" ? words.locked : words.errors.failed}
+          {errors.form === "notFound" ? words.errors.notFound : words.locked}
         </p>
       )}
       <div className={styles.buttons}>

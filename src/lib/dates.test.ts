@@ -7,11 +7,10 @@ import {
   EVERY_DAY,
   hasWeekday,
   isDate,
-  isTimeZone,
   monthEnd,
-  todayIn,
   weekdayOf,
 } from "./dates";
+import { getToday } from "./device/today";
 
 describe("isDate", () => {
   it("accepts real dates only", () => {
@@ -58,16 +57,9 @@ describe("calendar arithmetic", () => {
   });
 });
 
-describe("todayIn", () => {
-  it("uses the person's own calendar day", () => {
-    const instant = new Date("2026-12-26T16:30:00Z");
-    expect(todayIn("Asia/Seoul", instant)).toBe("2026-12-27");
-    expect(todayIn("America/New_York", instant)).toBe("2026-12-26");
-  });
-
-  it("rejects made-up zones", () => {
-    expect(isTimeZone("Asia/Seoul")).toBe(true);
-    expect(isTimeZone("Mars/Olympus")).toBe(false);
-    expect(isTimeZone(undefined)).toBe(false);
+describe("getToday", () => {
+  it("is the day on the device's own calendar", () => {
+    expect(getToday(new Date(2026, 11, 27, 0, 5))).toBe("2026-12-27");
+    expect(getToday(new Date(2026, 0, 1, 23, 59))).toBe("2026-01-01");
   });
 });

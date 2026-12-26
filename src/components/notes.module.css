@@ -1,0 +1,21 @@
+.note {
+  display: grid;
+  gap: 8px;
+  padding: 18px clamp(16px, 3vw, 24px);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* Marked like a warning on a tape measure's case. */
+.hint {
+  padding-left: 14px;
+  border-left: 6px solid var(--tape);
+  font-size: 0.9375rem;
+}

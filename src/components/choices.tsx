@@ -3,14 +3,14 @@ import styles from "./choices.module.css";
 
 type ChoicesProps = {
   legend: string;
-  /** Sets the columns the answers are laid out in. */
-  className: string;
+  /** Sets the columns the answers are laid out in. Two, unless told otherwise. */
+  className?: string;
   isDisabled?: boolean;
   children: ReactNode;
 };
 
 /** A question with a few answers to pick one from. */
-export function Choices({ legend, className, isDisabled, children }: ChoicesProps) {
+export function Choices({ legend, className = styles.halves, isDisabled, children }: ChoicesProps) {
   return (
     <fieldset className={styles.group} disabled={isDisabled}>
       <legend className="legend">{legend}</legend>

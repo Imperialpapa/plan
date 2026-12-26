@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, IBM_Plex_Sans_KR } from "next/font/google";
 import { notFound } from "next/navigation";
 import { lang } from "next/root-params";
-import { ClockSync } from "@/components/clock-sync";
 import { Notices } from "@/components/notices";
+import { Sharing } from "@/components/sharing";
 import { LocaleProvider } from "@/lib/i18n/client";
 import { isLocale, LOCALES } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
@@ -47,7 +47,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           {children}
           <Notices />
         </LocaleProvider>
-        <ClockSync />
+        <Sharing />
       </body>
     </html>
   );

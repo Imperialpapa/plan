@@ -1,8 +1,5 @@
 import { LOCALE_COOKIE, type Locale } from "./i18n/config";
 
-/** The browser's time zone, so the server knows which day it is for the person. */
-export const TIME_ZONE_COOKIE = "tz";
-
 const YEAR = 60 * 60 * 24 * 365;
 
 function writeCookie(name: string, value: string | null) {
@@ -14,13 +11,16 @@ export function readCookie(name: string): string | undefined {
   return pair && decodeURIComponent(pair.slice(name.length + 1));
 }
 
-/** Null goes back to following the device. */
-export const writeLocaleCookie = (locale: Locale | null) => writeCookie(LOCALE_COOKIE, locale);
-
-/** Returns true when the time zone was new or had changed. */
-export function syncTimeZoneCookie(): boolean {
-  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  if (!timeZone || readCookie(TIME_ZONE_COOKIE) === timeZone) return false;
-  writeCookie(TIME_ZONE_COOKIE, timeZone);
-  return true;
+/**
+ * Remembers the language on this device. Null goes back to following it. The
+ * page is reloaded because every word on it changes.
+ */
+export function pickLanguage(locale: Locale | null) {
+  writeCookie(LOCALE_COOKIE, locale);
+  window.location.reload();
 }
+
+/** Set by the app back when it kept the plans on the server, so it marks devices that may have some there. */
+const OLD_COOKIE = "tz";
+export const mayHaveOldPlans = () => readCookie(OLD_COOKIE) !== undefined;
+export const forgetOldPlans = () => writeCookie(OLD_COOKIE, null);

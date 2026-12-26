@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { type KeyboardEvent, useLayoutEffect, useRef } from "react";
 import { Icon } from "./icon";
+import { InPageLink } from "./in-page-link";
 import styles from "./tape.module.css";
 
 export type TapeDay = {
@@ -67,11 +67,9 @@ export function Tape({ days, selected, today, words }: TapeProps) {
       </button>
       <div ref={strip} className={styles.strip} onKeyDown={moveFocus}>
         {days.map((d) => (
-          <Link
+          <InPageLink
             key={d.date}
             href={d.date === today ? "/" : `/?date=${d.date}`}
-            prefetch={false}
-            scroll={false}
             className={styles.day}
             aria-current={d.date === selected ? "date" : undefined}
             tabIndex={d.date === selected ? 0 : -1}
@@ -92,7 +90,7 @@ export function Tape({ days, selected, today, words }: TapeProps) {
                 <span style={{ width: `${d.done * 100}%` }} />
               </span>
             )}
-          </Link>
+          </InPageLink>
         ))}
       </div>
       <button type="button" className={styles.pull} onClick={() => pull(1)} aria-label={words.later}>

@@ -1,4 +1,5 @@
 import type { CatchUp, Kind, Metric } from "../plan";
+import type { Reason } from "../share/api";
 
 export const ko = {
   appName: "눈금",
@@ -19,33 +20,92 @@ export const ko = {
     save: "저장",
     cancel: "취소",
     optional: "선택",
-    failed: "저장하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.",
+    failed: "저장하지 못했어요. 기기에 남은 저장 공간을 확인하고 다시 시도해 주세요.",
+    privacy: "개인정보 처리방침",
   },
 
   kind: { year: "연간", month: "월간", day: "일간", event: "이벤트" } satisfies Record<Kind, string>,
 
+  /** Where a goal can be seen: on all of the person's devices, or only on the one it was written on. */
+  reach: {
+    ask: "어디에서 볼까요?",
+    all: "내 기기 모두",
+    allHint: "암호화해서 PC와 휴대폰에서 함께 봐요",
+    here: "이 기기에만",
+    hereHint: "서버로 보내지 않아요",
+    stepsToo: (count: number) => `세부 목표 ${count}개도 이 기기에만 남아요.`,
+  },
+
   auth: {
-    headline: "세운 계획, 지금 어디쯤인가요?",
-    intro: "올해, 이번 달, 오늘 할 일을 적어 두면 어디까지 왔는지, 얼마나 더 하면 되는지 알려드려요.",
+    headline: "휴대폰에 적고 PC에서 이어 보세요",
+    intro:
+      "공유할 목표는 이 기기에서 암호화한 뒤 내 다른 기기로 보내요. 서버는 내용을 읽을 수 없어요. 한 기기에서만 쓴다면 가입하지 않아도 돼요.",
     loginTitle: "로그인",
-    signupTitle: "회원가입",
-    name: "이름",
+    signupTitle: "가입",
     email: "이메일",
     password: "비밀번호",
-    passwordHint: (min: number) => `${min}자 이상`,
+    passwordHint: (min: number) => `${min}자 이상. 목표를 여는 열쇠라서, 잊으면 저희도 찾아 드릴 수 없어요.`,
+    sharesNew: "앞으로 적을 목표는 어디에서 볼까요?",
+    sharesExisting: (count: number) => `이미 적은 목표 ${count}개는 어디에서 볼까요?`,
+    changeLater: "설정에서 언제든 바꿀 수 있고, 목표마다 따로 정할 수도 있어요.",
+    age: "만 14세 이상만 가입할 수 있어요.",
     login: "로그인",
-    signup: "가입하고 시작하기",
+    signup: "가입하고 공유 켜기",
     newHere: "처음이신가요?",
-    haveAccount: "이미 계정이 있나요?",
-    errors: {
-      credentials: "이메일이나 비밀번호가 맞지 않아요.",
-      emailTaken: "이미 가입한 이메일이에요. 로그인해 주세요.",
-      email: "이메일 주소를 확인해 주세요.",
-      password: (min: number) => `비밀번호는 ${min}자 이상이어야 해요.`,
-      name: "이름을 적어 주세요.",
-      tooMany: "시도가 너무 많았어요. 잠시 후 다시 해 주세요.",
-      failed: "연결하지 못했어요. 잠시 후 다시 해 주세요.",
+    haveAccount: "이미 가입했나요?",
+    checkEmail: "이메일 주소를 확인해 주세요.",
+    checkPassword: (min: number) => `비밀번호는 ${min}자 이상이어야 해요.`,
+    serverTitle: "서버에는 이것만 남아요",
+    server: {
+      email: { name: "이메일 주소", what: "로그인할 때 써요." },
+      secret: { name: "로그인 확인값", what: "이 기기에서 비밀번호로 만들어요. 비밀번호 자체는 보내지 않아요." },
+      copy: { name: "암호화된 목표", what: "공유하기로 한 것만 보내요. 비밀번호를 아는 기기에서만 열려요." },
     },
+    forgotTitle: "비밀번호를 잊으면",
+    forgot:
+      "계획은 쓰던 기기에 그대로 있어요. 로그인된 기기의 설정에서 계정을 지우고 다시 가입하면 다시 공유할 수 있어요. 로그인된 기기가 없으면 다른 이메일로 가입해 주세요. 계획이 남은 기기도 없다면 되살릴 수 없어요.",
+  },
+
+  /** What to say when an account or the sharing doesn't work. */
+  problem: {
+    offline: "인터넷에 연결하지 못했어요. 연결을 확인하고 다시 해 주세요.",
+    login: "로그인이 풀려 있어요. 다시 로그인한 다음 해 주세요.",
+    credentials: "이메일이나 비밀번호가 맞지 않아요.",
+    emailTaken: "이미 가입한 이메일이에요. 로그인해 주세요.",
+    tooMany: "시도가 너무 많았어요. 잠시 후 다시 해 주세요.",
+    unreadable: "공유된 목표를 열지 못했어요. 페이지를 새로고침하고 다시 해 주세요.",
+    failed: "연결하지 못했어요. 잠시 후 다시 해 주세요.",
+  } satisfies Record<Reason, string>,
+
+  /** Accounts from when the plans were kept on the server. */
+  oldAccount: {
+    link: "예전에 만든 계정에서 계획 가져오기",
+    title: "예전 계정에서 가져오기",
+    intro: "예전에는 계획을 서버에 저장했어요. 그때 만든 계정으로 로그인하면 계획을 이 기기로 옮겨요.",
+    password: "예전 방식의 로그인이라 이번에만 비밀번호가 서버로 전송돼요.",
+    submit: "계획 가져오기",
+    leftTitle: "예전 계정이 서버에 남아 있어요",
+    left: (count: number) =>
+      `${count ? `목표 ${count}개를 이 기기로 옮겼어요. ` : ""}이제 계획은 기기에 저장하니, 서버에 남은 계정과 계획은 지워도 돼요.`,
+    remove: "서버에서 지우기",
+    removed: "서버에 남은 예전 계정과 계획을 지웠어요.",
+    replaced: "서버에 남은 예전 계정과 계획은 지워져요. 옮겨 온 계획은 이 기기에 그대로 있어요.",
+  },
+
+  /** Short notes on the first page. */
+  notes: {
+    hereOnly: "계획은 이 기기에만 저장되고 서버로 보내지 않아요. 가입하지 않아도 모두 쓸 수 있어요.",
+    share: "PC와 휴대폰에서 같이 보기",
+    paused: "로그인이 풀려서 다른 기기와 공유하지 못하고 있어요.",
+    logInAgain: "다시 로그인",
+    undecidedTitle: (count: number) => `이 기기에 있던 목표 ${count}개도 공유할까요?`,
+    undecided: "정하기 전까지는 이 기기에만 있어요.",
+    shareThem: "공유하기",
+    keepThem: "이 기기에만 두기",
+    safariPhone:
+      "Safari는 7일 동안 열지 않은 사이트의 내용을 지울 수 있어요. 공유 버튼에서 '홈 화면에 추가'를 고르고, 거기서 연 앱에 계획을 적어 주세요. 앱에 적은 계획은 지워지지 않아요.",
+    safariComputer:
+      "Safari는 7일 동안 열지 않은 사이트의 내용을 지울 수 있어요. 공유를 켜거나 계획을 파일로 저장해 두세요.",
     sampleTitle: "이렇게 보여요",
     sampleNow: "빨간 선은 오늘까지 왔어야 할 자리예요.",
     samples: {
@@ -186,7 +246,7 @@ export const ko = {
     perDay: (amount: string) => `하루 ${amount}`,
     kept: (done: number, scheduled: number) => `지금까지 ${scheduled}번 중 ${done}번`,
     missing: "목표를 찾을 수 없어요",
-    missingHint: "지웠거나 다른 계정의 목표일 수 있어요.",
+    missingHint: "지웠거나, 다른 기기에만 있는 목표일 수 있어요.",
   },
 
   form: {
@@ -230,6 +290,7 @@ export const ko = {
     unitPlaceholder: "권, km, 원",
     parent: "상위 목표",
     noParent: "없음",
+    unseenParent: "다른 기기에만 있는 목표",
     note: "메모",
     create: "목표 추가",
     locked: "기록이 있는 목표라 재는 방법과 반복 여부는 바꿀 수 없어요.",
@@ -241,7 +302,7 @@ export const ko = {
       repeat: "기간 안에 고른 요일이 없어요. 요일이나 기간을 바꿔 주세요.",
       target: "0보다 큰 숫자를 적어 주세요.",
       parent: "이 상위 목표에는 넣을 수 없어요. 다른 목표를 골라 주세요.",
-      failed: "저장하지 못했어요. 잠시 후 다시 해 주세요.",
+      notFound: "이 목표는 그사이 지워졌어요.",
     },
   },
 
@@ -272,22 +333,52 @@ export const ko = {
 
   settings: {
     title: "설정",
-    account: "계정",
     language: "언어",
     languageHint: "기기 설정이 한국어도 영어도 아니면 영어로 보여요.",
+
+    sharing: "기기끼리 공유",
+    sharingOff: "지금은 모든 계획이 이 기기에만 있어요. 이메일로 가입하면 PC와 휴대폰에서 같은 계획을 볼 수 있어요.",
+    sharingOn: "공유 켜기",
+    account: (email: string) => `${email} 계정으로 공유하고 있어요.`,
+    state: {
+      done: "바꾼 내용은 자동으로 다른 기기에 보여요.",
+      offline: "지금은 인터넷에 연결되지 않았어요. 연결되면 자동으로 공유해요.",
+      unreadable: "다른 기기가 더 새 버전을 쓰고 있어요. 이 페이지를 새로고침해 주세요.",
+      paused: "로그인이 풀려서 공유가 멈췄어요. 계획은 이 기기에 그대로 있어요.",
+      failed: "지금은 공유하지 못했어요. 잠시 후 자동으로 다시 해요.",
+    },
+    counts: (shared: number, here: number) => `공유하는 목표 ${shared}개, 이 기기에만 있는 목표 ${here}개`,
+    sharesNew: "앞으로 적을 목표는 어디에서 볼까요?",
+    shareAll: "모두 공유하기",
+    shareAllAsk: (here: number) => `이 기기에만 있는 목표 ${here}개가 내 다른 기기에서도 보여요. 모두 공유할까요?`,
+    keepAll: "모두 이 기기에만 두기",
+    keepAllAsk: "서버와 다른 기기에 있는 목표가 지워지고, 이 기기에만 남아요. 그렇게 할까요?",
+
     logout: "로그아웃",
-    remove: "계정 삭제",
-    removeHint: "모든 목표와 기록이 함께 지워지고 되돌릴 수 없어요.",
-    removeStart: "계정 삭제하기",
-    removePassword: "확인을 위해 비밀번호를 적어 주세요",
-    removeYes: "모두 지우고 탈퇴하기",
-    wrongPassword: "비밀번호가 맞지 않아요.",
+    logoutAsk: "로그아웃하면 이 기기에서는 공유가 멈춰요. 이 기기에 있는 계획은 어떻게 할까요?",
+    logoutLoses: (here: number) => `지우기를 고르면 이 기기에만 있는 목표 ${here}개는 되살릴 수 없어요.`,
+    logoutKeep: "남겨 두고 로그아웃",
+    logoutErase: "지우고 로그아웃",
+    remove: "계정 지우기",
+    removeAsk:
+      "서버에 있는 이메일, 로그인 정보, 암호화된 목표가 모두 지워지고 공유가 끝나요. 계획은 지금 있는 기기에 그대로 남아요. 계정을 지울까요?",
+    removed: "계정을 지웠어요. 계획은 이 기기에 그대로 있어요.",
+
+    storage: "이 기기에 저장된 계획",
+    storageHint: "계획은 이 브라우저 안에 저장돼요. 브라우저에서 사이트 데이터를 지우거나 앱을 지우면 함께 사라져요.",
+    backup: "파일로 저장하기",
+    restore: "파일에서 가져오기",
+    backupHint: "저장한 파일은 암호화되지 않으니 남이 볼 수 없는 곳에 두세요.",
+    restored: (count: number) => `목표 ${count}개를 가져왔어요.`,
+    notBackup: "이 앱에서 저장한 파일이 아니에요.",
+    erase: "모두 지우기",
+    eraseAsk: "이 기기에 있는 목표와 기록을 모두 지울까요? 되돌릴 수 없어요.",
   },
 
   error: {
     title: "화면을 불러오지 못했어요",
-    hint: "잠시 후 다시 시도해 주세요. 적어 둔 계획은 그대로 있어요.",
-    retry: "다시 시도",
+    hint: "브라우저가 기기에 저장하지 못하게 막고 있으면 열리지 않아요. 시크릿 창이라면 일반 창에서 열어 주세요. 적어 둔 계획은 그대로 있어요.",
+    retry: "다시 열기",
     notFound: "없는 페이지예요",
     notFoundHint: "주소가 바뀌었거나 잘못 적힌 것 같아요.",
     home: "오늘로 가기",

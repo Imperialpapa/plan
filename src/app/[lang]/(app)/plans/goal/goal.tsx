@@ -1,41 +1,37 @@
-import type { Metadata } from "next";
+"use client";
+
 import Link from "next/link";
-import { Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ActionButton } from "@/components/action-button";
-import { DeleteGoal } from "@/components/delete-goal";
+import { Confirm } from "@/components/confirm";
 import { GoalMissing } from "@/components/goal-missing";
 import { GoalRow } from "@/components/goal-row";
 import { GoalRuler } from "@/components/goal-ruler";
 import { getStatus } from "@/components/goal-status";
 import { LogForm } from "@/components/log-form";
-import { PageSkeleton } from "@/components/page-skeleton";
-import { carryOverAction, setClosedAction, setDoneAction, setLogAction } from "@/lib/actions";
 import { minDate, yearOf } from "@/lib/dates";
-import { getI18n } from "@/lib/i18n/server";
-import { getProgress, isRepeating, overallRate } from "@/lib/plan";
-import { getPlan, getToday } from "@/lib/session";
+import { carryOver, deleteGoal, setClosed, setDone, setLog } from "@/lib/device/actions";
+import { useToday } from "@/lib/device/today";
+import { useHereOnly, usePlan } from "@/lib/device/use-device";
+import { useI18n } from "@/lib/i18n/client";
+import { editPath, goalPath } from "@/lib/paths";
+import { type Entry, getProgress, isRepeating, overallRate } from "@/lib/plan";
 import styles from "./goal.module.css";
 
-export async function generateMetadata(): Promise<Metadata> {
-  return { title: (await getI18n()).t.nav.plans };
+export function GoalDetail() {
+  const id = useSearchParams().get("id") ?? "";
+  const entry = usePlan().byId.get(id);
+  // Another goal is another page, with forms of its own.
+  return entry ? <Detail key={id} entry={entry} /> : <GoalMissing />;
 }
 
-export default function GoalPage({ params }: PageProps<"/[lang]/plans/[id]">) {
-  return (
-    <div className="wrap narrow page">
-      <Suspense fallback={<PageSkeleton />}>
-        <GoalDetail params={params} />
-      </Suspense>
-    </div>
-  );
-}
-
-async function GoalDetail({ params }: Pick<PageProps<"/[lang]/plans/[id]">, "params">) {
-  const [i18n, plan, today, { id }] = await Promise.all([getI18n(), getPlan(), getToday(), params]);
-  const entry = plan.byId.get(id);
-  if (!entry) return <GoalMissing />;
-
+function Detail({ entry }: { entry: Entry }) {
+  const i18n = useI18n();
+  const today = useToday();
+  const isHereOnly = useHereOnly();
+  const router = useRouter();
   const { t, fmt } = i18n;
+  const { id } = entry.goal;
   const { goal, parent, children } = entry;
   const year = yearOf(today);
   const progress = getProgress(entry, today);
@@ -46,6 +42,11 @@ async function GoalDetail({ params }: Pick<PageProps<"/[lang]/plans/[id]">, "par
   const kept = overallRate(entry, today);
   const logs = [...entry.logs].sort(([a], [b]) => (a < b ? 1 : -1));
   const canHaveSteps = goal.kind !== "day";
+
+  async function remove() {
+    await deleteGoal(id);
+    router.replace("/plans");
+  }
 
   const figure = repeats
     ? isCount && t.goal.perDay(fmt.amount(goal.target ?? 0, goal.unit))
@@ -61,12 +62,13 @@ async function GoalDetail({ params }: Pick<PageProps<"/[lang]/plans/[id]">, "par
         {parent && (
           <p>
             <span className="soft">{t.goal.parent}</span>{" "}
-            <Link href={`/plans/${parent.goal.id}`}>{parent.goal.title}</Link>
+            <Link href={goalPath(parent.goal.id)}>{parent.goal.title}</Link>
           </p>
         )}
         <h1>{goal.title}</h1>
         <p className="soft">
           {t.kind[goal.kind]}, {fmt.period(goal, year)}
+          {isHereOnly(id) && `, ${t.reach.here}`}
         </p>
       </header>
 
@@ -82,13 +84,13 @@ async function GoalDetail({ params }: Pick<PageProps<"/[lang]/plans/[id]">, "par
         </p>
         <div className={styles.actions}>
           {isOpen && progress.pace === "overdue" && goal.kind !== "event" && (
-            <ActionButton action={carryOverAction.bind(null, id)} className="button primary">
+            <ActionButton action={() => carryOver(id)} className="button primary">
               {{ day: t.attention.doToday, month: t.attention.toThisMonth, year: t.attention.toThisYear }[goal.kind]}
             </ActionButton>
           )}
           {isOpen && goal.metric === "check" && !repeats && (
             <ActionButton
-              action={setDoneAction.bind(null, id, !progress.done)}
+              action={() => setDone(id, !progress.done)}
               className={progress.done || (goal.kind === "event" && progress.daysLeft > 0) ? "button" : "button primary"}
             >
               {progress.done ? t.goal.markUndone : t.goal.markDone}
@@ -150,9 +152,11 @@ async function GoalDetail({ params }: Pick<PageProps<"/[lang]/plans/[id]">, "par
                 const day = fmt.day(date, year);
                 return (
                   <li key={date}>
-                    <Link href={`/?date=${date}`}>{day}</Link>
+                    <Link href={`/?date=${date}`} prefetch={false}>
+                      {day}
+                    </Link>
                     <span>{isCount ? fmt.amount(amount, goal.unit) : t.attention.didIt}</span>
-                    <ActionButton action={setLogAction.bind(null, id, date, 0)} className={styles.removeLog}>
+                    <ActionButton action={() => setLog(id, date, 0)} className={styles.removeLog}>
                       <span aria-hidden="true">×</span>
                       <span className="hidden-label">{t.log.remove(day)}</span>
                     </ActionButton>
@@ -167,14 +171,18 @@ async function GoalDetail({ params }: Pick<PageProps<"/[lang]/plans/[id]">, "par
       )}
 
       <footer className={styles.manage}>
-        <Link href={`/plans/${id}/edit`} className="button compact">
+        <Link href={editPath(id)} className="button compact">
           {t.goal.edit}
         </Link>
         {isOpen && !progress.done && progress.pace !== "ended" && (
-          <ActionButton action={setClosedAction.bind(null, id, true)}>{t.goal.wrapUp}</ActionButton>
+          <ActionButton action={() => setClosed(id, true)}>{t.goal.wrapUp}</ActionButton>
         )}
-        {!isOpen && <ActionButton action={setClosedAction.bind(null, id, false)}>{t.goal.reopen}</ActionButton>}
-        <DeleteGoal goalId={id} />
+        {!isOpen && <ActionButton action={() => setClosed(id, false)}>{t.goal.reopen}</ActionButton>}
+        <Confirm
+          label={t.goal.remove}
+          question={t.goal.removeAsk}
+          answers={[{ label: t.goal.removeYes, action: remove, isDanger: true }]}
+        />
         {isOpen && !progress.done && progress.pace !== "ended" && (
           <p className={`soft small ${styles.hint}`}>{t.goal.wrapUpHint}</p>
         )}

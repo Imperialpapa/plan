@@ -7,7 +7,7 @@
 }
 
 /* Room for the menu bar at the bottom of the screen. */
-.main {
+.foot {
   padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
 }
 
@@ -16,7 +16,7 @@
     min-height: 68px;
   }
 
-  .main {
+  .foot {
     padding-bottom: 0;
   }
 }

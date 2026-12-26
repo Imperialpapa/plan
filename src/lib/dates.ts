@@ -1,7 +1,8 @@
 /**
  * Calendar dates are plain "YYYY-MM-DD" strings everywhere in the app.
  * A goal belongs to a day on the person's calendar, not to an instant, so no
- * time zone may ever shift it. Time zones matter in one place: `todayIn`.
+ * time zone may ever shift it. The device's clock says which day is today, see
+ * lib/device/today.
  */
 
 const DAY_MS = 86_400_000;
@@ -65,26 +66,4 @@ export function countWeekdays(from: string, to: string, mask: number): number {
   const first = weekdayOf(from);
   for (let i = 0; i < total % 7; i++) if (hasWeekday(mask, (first + i) % 7)) count++;
   return count;
-}
-
-export function isTimeZone(value: unknown): value is string {
-  if (typeof value !== "string" || value.length > 64) return false;
-  try {
-    new Intl.DateTimeFormat("en", { timeZone: value });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-/** The calendar date it is right now in `timeZone`. */
-export function todayIn(timeZone: string, now: Date = new Date()): string {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(now);
-  const get = (type: string) => parts.find((p) => p.type === type)!.value;
-  return `${get("year")}-${get("month")}-${get("day")}`;
 }

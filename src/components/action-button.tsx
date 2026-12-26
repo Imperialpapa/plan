@@ -5,7 +5,7 @@ import { useAction } from "./use-action";
 
 type ActionButtonProps = { action: () => Promise<unknown>; className?: string; children: ReactNode };
 
-/** A button that runs a server action. */
+/** A button that can't be pressed again until what it started is done. */
 export function ActionButton({ action, className = "button compact", children }: ActionButtonProps) {
   const { isPending, run } = useAction();
   return (

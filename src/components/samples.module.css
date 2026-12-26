@@ -1,0 +1,15 @@
+.samples {
+  display: grid;
+  gap: 24px;
+}
+
+.goal {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 6px 16px;
+}
+
+.goal > :nth-child(n + 3) {
+  grid-column: 1 / -1;
+}

@@ -1,11 +1,11 @@
 "use client";
 
-import { unstable_rethrow } from "next/navigation";
 import { useTransition } from "react";
 import { useI18n } from "@/lib/i18n/client";
+import { ShareError } from "@/lib/share/api";
 import { notify } from "./notices";
 
-/** Runs a server action and, if it can't be reached, says so instead of breaking the page. */
+/** Runs something that takes a moment and, if it fails, says so instead of breaking the page. */
 export function useAction() {
   const { t } = useI18n();
   const [isPending, startTransition] = useTransition();
@@ -15,8 +15,7 @@ export function useAction() {
       try {
         await action();
       } catch (error) {
-        unstable_rethrow(error);
-        notify(t.common.failed);
+        notify(error instanceof ShareError ? t.problem[error.reason] : t.common.failed);
       }
     });
 

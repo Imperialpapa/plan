@@ -28,11 +28,12 @@ const updatedAt = () =>
 
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
+  /** Always empty: the app doesn't ask for a name. Accounts from before the plans moved to the devices have one. */
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
-  /** Language the person picked. Null follows their device. */
+  /** No longer used. The language is kept on the device. */
   locale: text("locale"),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
@@ -47,6 +48,7 @@ export const session = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    /** Left empty on purpose, see lib/auth. */
     ipAddress: text("ip_address"),
     userAgent: text("user_agent"),
     createdAt: createdAt(),
@@ -92,12 +94,28 @@ export const verification = pgTable(
 
 export const rateLimit = pgTable("rate_limit", {
   id: text("id").primaryKey(),
+  /** A scrambled address, see lib/attempts. */
   key: text("key").notNull().unique(),
   count: integer("count").notNull(),
   lastRequest: bigint("last_request", { mode: "number" }).notNull(),
 });
 
-/* ---- Plans ---- */
+/* ---- Shared copies ---- */
+
+/** Goals people share between their own devices, encrypted there. The server can't open them. */
+export const vaults = pgTable("vaults", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  /** Goes up by one with every change, so no device overwrites a change it hasn't seen. */
+  version: integer("version").notNull(),
+  /** The key to `data`, protected by a key made from the person's password. */
+  protectedKey: text("protected_key").notNull(),
+  data: text("data").notNull(),
+  updatedAt: updatedAt(),
+});
+
+/* ---- Plans from before they moved to the devices. Read once to take them over, never written. ---- */
 
 export const goals = pgTable(
   "goals",

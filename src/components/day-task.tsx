@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useOptimistic, useState } from "react";
-import { setLogAction } from "@/lib/actions";
 import { parseAmount } from "@/lib/amount";
+import { setLog } from "@/lib/device/actions";
 import { useI18n } from "@/lib/i18n/client";
+import { goalPath } from "@/lib/paths";
 import styles from "./day-list.module.css";
 import { Icon } from "./icon";
 import { useAction } from "./use-action";
@@ -36,7 +37,7 @@ export function DayTask({ task }: { task: DayTaskData }) {
     const value = Math.max(0, Math.round((next - task.before) * 100) / 100);
     run(() => {
       setAmount(value);
-      return setLogAction(task.id, task.date, value);
+      return setLog(task.id, task.date, value);
     });
   };
 
@@ -51,7 +52,7 @@ export function DayTask({ task }: { task: DayTaskData }) {
         onChange={() => save(isDone ? 0 : target)}
       />
       <div className={styles.text}>
-        <Link href={`/plans/${task.id}`} className={styles.title}>
+        <Link href={goalPath(task.id)} className={styles.title}>
           {task.title}
         </Link>
         {task.note && <span className={styles.note}>{task.note}</span>}

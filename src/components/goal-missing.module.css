@@ -1,0 +1,17 @@
+.missing {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  /* Someone who just deleted the goal is on their way to another page and shouldn't see this flash by. */
+  animation: show 0s 0.4s backwards;
+}
+
+.missing p {
+  margin-bottom: 16px;
+}
+
+@keyframes show {
+  from {
+    visibility: hidden;
+  }
+}

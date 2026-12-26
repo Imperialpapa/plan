@@ -1,0 +1,21 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { PageSkeleton } from "@/components/page-skeleton";
+import { getI18n } from "@/lib/i18n/server";
+import { EditGoal } from "./edit";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getI18n()).t.form.editTitle };
+}
+
+export default async function EditGoalPage() {
+  const { t } = await getI18n();
+  return (
+    <div className="wrap narrow page">
+      <h1 style={{ marginBottom: 28 }}>{t.form.editTitle}</h1>
+      <Suspense fallback={<PageSkeleton />}>
+        <EditGoal />
+      </Suspense>
+    </div>
+  );
+}

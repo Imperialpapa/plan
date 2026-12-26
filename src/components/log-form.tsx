@@ -1,8 +1,8 @@
 "use client";
 
 import { type FormEvent, useId, useRef, useState } from "react";
-import { addLogAction } from "@/lib/actions";
 import { parseAmount } from "@/lib/amount";
+import { addLog } from "@/lib/device/actions";
 import { useI18n } from "@/lib/i18n/client";
 import styles from "./log-form.module.css";
 import { useAction } from "./use-action";
@@ -35,7 +35,7 @@ export function LogForm({ goalId, title, unit, today, from }: LogFormProps) {
       return;
     }
     run(async () => {
-      await addLogAction(goalId, date || today, amount);
+      await addLog(goalId, date || today, amount);
       setText("");
     });
   }

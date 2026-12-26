@@ -1,6 +1,6 @@
 "use client";
 
-import { pickLanguage } from "@/lib/auth-client";
+import { pickLanguage } from "@/lib/cookies";
 import { LOCALES, type Locale } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
 import styles from "./locale-switch.module.css";
@@ -8,7 +8,7 @@ import styles from "./locale-switch.module.css";
 /** Each language is written in itself, so people can find theirs. */
 export const LANGUAGE_NAMES: Record<Locale, string> = { ko: "한국어", en: "English" };
 
-export function LocaleSwitch({ isSignedIn }: { isSignedIn: boolean }) {
+export function LocaleSwitch() {
   const { locale, t } = useI18n();
   return (
     <div role="group" aria-label={t.language.label} className={styles.switch}>
@@ -18,7 +18,7 @@ export function LocaleSwitch({ isSignedIn }: { isSignedIn: boolean }) {
           type="button"
           lang={option}
           aria-pressed={option === locale}
-          onClick={() => option !== locale && pickLanguage(option, isSignedIn)}
+          onClick={() => option !== locale && pickLanguage(option)}
         >
           {LANGUAGE_NAMES[option]}
         </button>
