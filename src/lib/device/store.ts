@@ -12,6 +12,9 @@ const SETUP = "setup";
 /** The one record in SETUP. */
 const KEY = "state";
 
+/** When the database hasn't opened by then, the app says so. At times browsers leave it hanging until the page is reloaded. */
+const PATIENCE_MS = 8000;
+
 /** `revision` goes up by one with every change, to tell whether the copy in memory is current. */
 type Snapshot = DeviceState & { revision: number };
 type Setup = Omit<Snapshot, "goals">;
@@ -96,7 +99,9 @@ async function refresh() {
 /** Opens the database. The app waits for this once, before it shows any plans. */
 export function load(): Promise<void> {
   loading ??= (async () => {
-    await refresh();
+    const giveUp = (_: unknown, reject: (reason: Error) => void) =>
+      setTimeout(() => reject(new Error("The database doesn't open.")), PATIENCE_MS);
+    await Promise.race([refresh(), new Promise(giveUp)]);
     // Other tabs say when they changed something. While in the background, a tab may miss that.
     channel = new BroadcastChannel(DATABASE);
     channel.onmessage = () => void refresh();

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { SCREENS } from "./screens";
+import { BUILD_HEADER, SCREENS } from "./screens";
 
 const SITE = "https://plan.example";
 type Handler = (event: object) => void;
@@ -7,11 +7,13 @@ type Handler = (event: object) => void;
 let handlers: Record<string, Handler>;
 let stores: Map<string, Map<string, Response>>;
 let picked: string | undefined;
+/** The build that the server has. */
+let published: string;
 let server: (path: string, init?: RequestInit) => Promise<Response>;
 
 const page = (language: string, path: string) =>
   new Response(`${language} ${path} <script src="/_next/static/chunks/app.js"></script>`, {
-    headers: { "Content-Language": language },
+    headers: { "Content-Language": language, [BUILD_HEADER]: published },
   });
 const online = async (path: string, init?: RequestInit) => {
   if (path.startsWith("/_next/")) return new Response(path);
@@ -39,8 +41,7 @@ beforeEach(() => {
     open: async (name: string) => {
       const store = stores.get(name) ?? new Map<string, Response>();
       stores.set(name, store);
-      const put = async (key: string | Request, answer: Response) => void store.set(urlOf(key), answer);
-      return { put, addAll: (keys: string[]) => Promise.all(keys.map(async (key) => put(key, await load(key)))) };
+      return { put: async (key: string | Request, answer: Response) => void store.set(urlOf(key), answer) };
     },
   });
   vi.stubGlobal("self", {
@@ -58,6 +59,11 @@ afterEach(() => {
 });
 
 async function start(build: string) {
+  published = build;
+  await install(build);
+}
+
+async function install(build: string) {
   vi.stubEnv("BUILT_AT", build);
   vi.resetModules();
   await import("./worker");
@@ -68,14 +74,18 @@ async function start(build: string) {
   }
 }
 
+type Asked = { part?: string; mode?: string; method?: string; destination?: string; cache?: string };
+
 /** What the worker answers, or undefined if it leaves the request to the browser. */
-function ask(path: string, { part, ...more }: { part?: string; mode?: string; method?: string; destination?: string } = {}) {
+function ask(path: string, { part, ...more }: Asked = {}) {
   let answer: Promise<Response> | undefined;
   const headers = new Headers(part ? { "Next-Router-Segment-Prefetch": part } : {});
-  const request = { url: SITE + path, method: "GET", mode: part ? "cors" : "navigate", destination: "", headers, ...more };
+  const mode = part ? "cors" : "navigate";
+  const request = { url: SITE + path, method: "GET", mode, destination: "", cache: "default", headers, ...more };
   handlers.fetch({ request, waitUntil: () => {}, respondWith: (promise: Promise<Response>) => (answer = promise) });
   return answer;
 }
+const reload = (path: string) => ask(path, { cache: "no-cache" });
 const textOf = async (answer?: Promise<Response>) => (await (await answer)?.text())?.split(" <")[0];
 
 it("keeps every screen in both languages, with the files they name", async () => {
@@ -86,23 +96,45 @@ it("keeps every screen in both languages, with the files they name", async () =>
   expect(await textOf(ask("/_next/static/chunks/app.js", { mode: "no-cors" }))).toBe("/_next/static/chunks/app.js");
 });
 
-it("shows what the server sends when it answers", async () => {
+it("asks without cookies, so that the picked language and a connection that is stuck don't matter", async () => {
   await start("1");
-  expect(await textOf(ask("/plans"))).toBe("server /plans");
+  const asked = vi.mocked(fetch).mock.calls;
+  expect(asked.length).toBe(SCREENS.length * 2 + 1);
+  expect(asked.every(([, init]) => init?.credentials === "omit")).toBe(true);
 });
 
-it("shows the kept screen without a connection, in the language of the device or the picked one", async () => {
+it("opens with the kept screen without asking the server, in the language of the device or the picked one", async () => {
   await start("1");
-  server = offline;
+  vi.mocked(fetch).mockClear();
   expect(await textOf(ask("/plans/goal?id=7"))).toBe("ko /plans/goal");
   picked = "en";
   expect(await textOf(ask("/"))).toBe("en /");
+  // Going back, or opening a tab again that the browser had put away.
+  expect(await textOf(ask("/plans", { cache: "force-cache" }))).toBe("en /plans");
+  expect(fetch).not.toHaveBeenCalled();
 });
 
-it("shows the kept screen when the server fails", async () => {
+it("opens also when the picked language can't be looked up", async () => {
   await start("1");
+  self.cookieStore.get = () => Promise.reject(new Error("no access"));
+  expect(await textOf(ask("/plans"))).toBe("ko /plans");
+});
+
+it("asks the server on a reload, and shows the kept screen when that fails", async () => {
+  await start("1");
+  expect(await textOf(reload("/plans"))).toBe("server /plans");
   server = async () => new Response("down", { status: 503 });
-  expect(await textOf(ask("/"))).toBe("ko /");
+  expect(await textOf(reload("/plans"))).toBe("ko /plans");
+  server = offline;
+  expect(await textOf(reload("/plans"))).toBe("ko /plans");
+});
+
+it("leaves the language to the server in browsers that don't tell which one was picked", async () => {
+  vi.stubGlobal("self", { ...self, cookieStore: undefined });
+  await start("1");
+  expect(await textOf(ask("/plans"))).toBe("server /plans");
+  server = offline;
+  expect(await textOf(ask("/plans"))).toBe("ko /plans");
 });
 
 it("waits two seconds for a server that doesn't answer, and then no more until it does", async () => {
@@ -110,7 +142,7 @@ it("waits two seconds for a server that doesn't answer, and then no more until i
   vi.useFakeTimers();
   server = hanging;
   const seen: (string | undefined)[] = [];
-  const open = (path: string) => void textOf(ask(path)).then((text) => seen.push(text));
+  const open = (path: string) => void textOf(reload(path)).then((text) => seen.push(text));
 
   open("/");
   await vi.advanceTimersByTimeAsync(1900);
@@ -165,5 +197,12 @@ it("leaves what is kept alone until the new build is there in full", async () =>
   await start("1");
   server = async (path, init) => (path === "/review" ? new Response("", { status: 500 }) : online(path, init));
   await expect(start("2")).rejects.toThrow("/review");
+  expect(stores.get("screens-1")!.size).toBe(SCREENS.length * 2 + 1);
+});
+
+it("doesn't take the screens of another build for its own", async () => {
+  await start("1");
+  // The new worker is out already, but some servers still have the build before it.
+  await expect(install("2")).rejects.toThrow("this build");
   expect(stores.get("screens-1")!.size).toBe(SCREENS.length * 2 + 1);
 });

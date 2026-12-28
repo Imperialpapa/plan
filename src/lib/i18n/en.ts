@@ -378,7 +378,8 @@ export const en: Dictionary = {
   error: {
     title: "This page didn't load",
     hint: "It won't open if the browser keeps sites from storing anything. In a private window, use a regular one instead. Your plans are safe.",
-    retry: "Open again",
+    late: "The connection seems unstable. Your plans are safe on this device.",
+    retry: "Load again",
     notFound: "There's no page here",
     notFoundHint: "The address may have changed or been mistyped.",
     home: "Go to today",

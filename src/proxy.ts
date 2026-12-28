@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { LOCALE_COOKIE, resolveLocale } from "@/lib/i18n/config";
+import { BUILD_HEADER } from "@/lib/offline/screens";
 
 /**
  * Pages live under app/[lang], but the language never shows in the address:
@@ -13,7 +14,9 @@ export function proxy(request: NextRequest) {
     request.headers.get("accept-language"),
   );
   url.pathname = `/${locale}${url.pathname === "/" ? "" : url.pathname}`;
-  return NextResponse.rewrite(url, { headers: { "Content-Language": locale } });
+  return NextResponse.rewrite(url, {
+    headers: { "Content-Language": locale, [BUILD_HEADER]: process.env.BUILT_AT ?? "" },
+  });
 }
 
 export const config = {

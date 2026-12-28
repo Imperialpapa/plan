@@ -8,6 +8,7 @@ import { Sharing } from "@/components/sharing";
 import { LocaleProvider } from "@/lib/i18n/client";
 import { isLocale, LOCALES } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
+import { watchOpening } from "@/lib/opening";
 import "./globals.css";
 
 // Korean comes in hundreds of small files. The browser fetches the ones a page
@@ -38,11 +39,18 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = { themeColor: "#ffcd2e", viewportFit: "cover" };
 
+/** In development a page can take long without anything being wrong. */
+const OPENING = process.env.NODE_ENV === "production" ? `(${watchOpening})()` : "";
+
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const locale = await lang();
   if (!isLocale(locale)) notFound();
   return (
     <html lang={locale} className={`${sans.variable} ${numerals.variable}`}>
+      <head>
+        {/* React puts the styles above this. A module that is async doesn't wait for them. */}
+        <script type="module" async dangerouslySetInnerHTML={{ __html: OPENING }} />
+      </head>
       <body>
         <LocaleProvider locale={locale}>
           {children}

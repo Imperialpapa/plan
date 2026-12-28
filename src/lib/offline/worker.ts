@@ -1,11 +1,11 @@
 /// <reference lib="webworker" />
 /**
- * Keeps the app's screens on the device, so that it opens without a connection
- * and when the connection hangs. The screens are the same for everyone. Plans
- * are not in them, and requests to the API don't pass through here.
+ * Keeps the app's screens on the device, so that it opens at once, whatever the
+ * connection does. The screens are the same for everyone. Plans are not in
+ * them, and requests to the API don't pass through here.
  */
 import { LOCALE_COOKIE, LOCALES, type Locale, resolveLocale } from "../i18n/config";
-import { SCREENS } from "./screens";
+import { BUILD_HEADER, SCREENS } from "./screens";
 
 declare const self: ServiceWorkerGlobalScope;
 
@@ -34,18 +34,27 @@ self.addEventListener("activate", (event) => event.waitUntil(dropOld().then(() =
 /** All or nothing: when one is missing, the browser tries again the next time the app opens. */
 async function keepAll() {
   const files = await Promise.all(LOCALES.flatMap((locale) => SCREENS.map((path) => keep(locale, path))));
-  await (await caches.open(KEPT)).addAll([...new Set(files.flat())]);
+  await Promise.all([...new Set(files.flat())].map(async (file) => put(KEPT, file, await get(file))));
+}
+
+/**
+ * Sends no cookies. Then the browser uses another connection than the page's
+ * own, which may be stuck. And the server chooses the language by the header,
+ * whatever was picked.
+ */
+async function get(address: string, more?: RequestInit): Promise<Response> {
+  const answer = await fetch(address, { ...more, credentials: "omit" });
+  if (!answer.ok) throw new Error(`${answer.status} for ${address}`);
+  return answer;
 }
 
 /** Keeps one screen and returns the scripts, styles and fonts it names. */
 async function keep(locale: Locale, path: string): Promise<string[]> {
-  const answer = await fetch(path, {
-    // Without cookies the server goes by the header, whatever language was picked.
-    credentials: "omit",
-    headers: { "Accept-Language": locale },
-    cache: "no-store",
-  });
-  if (!answer.ok || languageOf(answer) !== locale) throw new Error(`No ${locale} screen at ${path}`);
+  const answer = await get(path, { headers: { "Accept-Language": locale }, cache: "no-store" });
+  // While a new build is being published, another one may still answer.
+  if (languageOf(answer) !== locale || answer.headers.get(BUILD_HEADER) !== process.env.BUILT_AT) {
+    throw new Error(`Not the ${locale} screen of this build at ${path}`);
+  }
   const html = await answer.text();
   // A new response has no address of its own, so it takes the one that is asked for, with what follows the "?".
   await put(KEPT, keyOf(locale, path), new Response(html, { headers: answer.headers }));
@@ -71,9 +80,21 @@ self.addEventListener("fetch", (event) => {
 /** Whether the server is keeping us waiting. Until it answers again, nothing waits for it. */
 let isStuck = false;
 
-/** The server comes first, so that a new version shows at once. */
+/**
+ * The app opens with the kept screen, without waiting for anything. Each time,
+ * the browser also looks for a new build, which then shows the next time. For
+ * the rest the server comes first: when the person reloads the page, for
+ * example, a new version shows at once.
+ */
 async function screen(event: FetchEvent, path: string): Promise<Response> {
   const { request } = event;
+  const isReload = request.cache === "no-cache" || request.cache === "reload";
+  // Not every browser tells which language was picked. There the server has to choose.
+  if (request.mode === "navigate" && !isReload && self.cookieStore) {
+    const kept = await find(keyOf(await language(), path), KEPT);
+    if (kept) return kept;
+  }
+
   // To go from one screen to another, the router asks for the parts that differ.
   const part = request.headers.get("Next-Router-Segment-Prefetch") ?? "";
   const asked = ask(request);
@@ -104,8 +125,10 @@ const LATE = "late";
 const wait = (ms: number) => new Promise<typeof LATE>((resolve) => setTimeout(resolve, ms, LATE));
 
 /** Chosen the way the server does it in proxy.ts. */
-const language = async () =>
-  resolveLocale((await self.cookieStore?.get(LOCALE_COOKIE))?.value, navigator.languages.join());
+async function language(): Promise<Locale> {
+  const picked = await self.cookieStore?.get(LOCALE_COOKIE).catch(() => null);
+  return resolveLocale(picked?.value, navigator.languages.join());
+}
 
 /** Files are named after their contents, so a kept one is never out of date. */
 async function file(event: FetchEvent): Promise<Response> {
