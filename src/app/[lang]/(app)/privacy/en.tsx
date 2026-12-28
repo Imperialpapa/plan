@@ -5,9 +5,9 @@ import { EFFECTIVE_FROM, Facts, OPERATOR } from "./facts";
 export function PolicyEn() {
   return (
     <>
-      <p className="soft">Notch, in effect from {EFFECTIVE_FROM.en}</p>
+      <p className="soft">Plan, in effect from {EFFECTIVE_FROM.en}</p>
       <p>
-        Notch is a free web app for setting yearly, monthly and daily goals and keeping track of them. It is run from Korea
+        Plan is a free web app for setting yearly, monthly and daily goals and keeping track of them. It is run from Korea
         by {OPERATOR.name} (&ldquo;the operator&rdquo;). This policy explains how your personal data is handled, as Article 30 of the Korean Personal
         Information Protection Act (PIPA) requires. If the two versions differ, the Korean one applies.
       </p>
@@ -179,6 +179,10 @@ export function PolicyEn() {
             "Browser storage (IndexedDB)",
             "Holds your goals and entries, the email of the account you share with, and the key to your encrypted goals, on your device. It is called plan.",
           ],
+          [
+            "Browser storage (Cache Storage)",
+            "Keeps the app's screens on your device, so that it opens without a connection. They are the same for everyone and contain no personal data. The names are fonts and one that starts with screens-.",
+          ],
         ]}
       />
       <p>
@@ -243,6 +247,15 @@ export function PolicyEn() {
 
       <h2>15. Changes</h2>
       <p>If this policy changes, the changes and the date they take effect are announced on this page beforehand.</p>
+      <Facts
+        rows={[
+          [
+            EFFECTIVE_FROM.en,
+            "The app is called Plan instead of Notch, and section 8 lists the screens kept on your device. The personal data that is processed stays the same.",
+          ],
+          ["28 December 2026", "The first policy in effect."],
+        ]}
+      />
     </>
   );
 }

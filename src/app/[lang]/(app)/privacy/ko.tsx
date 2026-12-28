@@ -5,9 +5,9 @@ import { EFFECTIVE_FROM, Facts, OPERATOR } from "./facts";
 export function PolicyKo() {
   return (
     <>
-      <p className="soft">눈금, 시행일 {EFFECTIVE_FROM.ko}</p>
+      <p className="soft">계획, 시행일 {EFFECTIVE_FROM.ko}</p>
       <p>
-        「눈금」(이하 &lsquo;서비스&rsquo;)은 연간, 월간, 일간 목표를 세우고 확인하는 무료 웹 앱이며, {OPERATOR.name}(이하
+        &lsquo;계획&rsquo;(이하 &lsquo;서비스&rsquo;)은 연간, 월간, 일간 목표를 세우고 확인하는 무료 웹 앱이며, {OPERATOR.name}(이하
         &lsquo;운영자&rsquo;)이 운영합니다. 운영자는 「개인정보 보호법」 제30조에 따라 이용자의 개인정보를 어떻게 처리하는지
         알리기 위해 이 처리방침을 공개합니다.
       </p>
@@ -174,6 +174,10 @@ export function PolicyKo() {
             "브라우저 저장소(IndexedDB)",
             "목표와 기록, 공유하는 계정의 이메일 주소, 암호화된 목표를 여는 열쇠를 이용자의 기기에 저장합니다. 이름은 plan입니다.",
           ],
+          [
+            "브라우저 저장소(Cache Storage)",
+            "인터넷이 끊겨도 앱이 열리도록 앱의 화면 파일을 이용자의 기기에 보관합니다. 누구에게나 같은 파일이며 개인정보는 들어 있지 않습니다. 이름은 screens-로 시작하는 것과 fonts입니다.",
+          ],
         ]}
       />
       <p>
@@ -236,6 +240,15 @@ export function PolicyKo() {
 
       <h2>15. 처리방침의 변경</h2>
       <p>내용이 바뀌면 시행하기 전에 바뀐 내용과 시행일을 이 화면에 알립니다.</p>
+      <Facts
+        rows={[
+          [
+            EFFECTIVE_FROM.ko,
+            "서비스 이름을 '눈금'에서 '계획'으로 바꾸고, 기기에 보관하는 화면 파일을 8번에 더했습니다. 처리하는 개인정보는 그대로입니다.",
+          ],
+          ["2026년 12월 28일", "처음 시행한 처리방침입니다."],
+        ]}
+      />
     </>
   );
 }

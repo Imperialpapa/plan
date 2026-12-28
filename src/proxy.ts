@@ -13,7 +13,7 @@ export function proxy(request: NextRequest) {
     request.headers.get("accept-language"),
   );
   url.pathname = `/${locale}${url.pathname === "/" ? "" : url.pathname}`;
-  return NextResponse.rewrite(url);
+  return NextResponse.rewrite(url, { headers: { "Content-Language": locale } });
 }
 
 export const config = {

@@ -4,8 +4,8 @@ import styles from "./privacy.module.css";
 /** Who runs the app and how to reach them. */
 export const OPERATOR = { name: "Jackie Kim", email: "raphael70kim@gmail.com" };
 
-/** The day this version of the policy takes effect. Changes with every change to its text. */
-export const EFFECTIVE_FROM = { ko: "2026년 12월 28일", en: "28 December 2026" };
+/** The day this version of the policy takes effect. Every change to the text needs a new one, and a line in section 15. */
+export const EFFECTIVE_FROM = { ko: "2026년 12월 29일", en: "29 December 2026" };
 
 /** Terms on the left, what applies to them on the right. */
 export function Facts({ rows }: { rows: [term: string, facts: ReactNode][] }) {

@@ -3,14 +3,14 @@ import type { Dictionary } from "./ko";
 const s = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export const en: Dictionary = {
-  appName: "Notch",
-  tagline: "The planner that shows where you are on your plan",
+  appName: "Plan",
+  tagline: "a planner that shows how far along your goals are",
   description: "Set goals for the year, the month and today, and see whether you are keeping up.",
 
   nav: {
     label: "Main menu",
     today: "Today",
-    plans: "Plans",
+    plans: "Goals",
     review: "Review",
     settings: "Settings",
     add: "Add goal",
@@ -210,7 +210,7 @@ export const en: Dictionary = {
   },
 
   plans: {
-    title: (year) => `Plans for ${year}`,
+    title: (year) => `Goals for ${year}`,
     showYear: (year) => `Show ${year}`,
     yearGoals: "Yearly goals",
     noYearGoals: "Write down what you want from this year.",

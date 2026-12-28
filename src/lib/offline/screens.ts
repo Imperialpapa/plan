@@ -1,0 +1,14 @@
+/** The address of every page of the app. The worker keeps them on the device. */
+export const SCREENS = [
+  "/",
+  "/plans",
+  "/plans/new",
+  "/plans/goal",
+  "/plans/edit",
+  "/review",
+  "/settings",
+  "/login",
+  "/signup",
+  "/move",
+  "/privacy",
+];

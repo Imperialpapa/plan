@@ -21,8 +21,10 @@ const GOAL_ID = "[0-9a-f-]{36}";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
-  // Without a connection, a page that isn't loaded yet waits for it to come back. Otherwise the app would give
-  // way to the browser's error page.
+  // For the worker that keeps the screens on the device (src/lib/offline/worker.ts).
+  env: { BUILT_AT: new Date().toISOString() },
+  // Until that worker is ready, a page that can't be loaded waits for the connection to come back. Otherwise the app
+  // would give way to the browser's error page.
   experimental: { useOffline: true },
   // Loads its WebAssembly from disk, so it has to stay out of the bundle.
   serverExternalPackages: ["@electric-sql/pglite"],

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, IBM_Plex_Sans_KR } from "next/font/google";
 import { notFound } from "next/navigation";
 import { lang } from "next/root-params";
+import { KeptScreens } from "@/components/kept-screens";
 import { Notices } from "@/components/notices";
 import { Sharing } from "@/components/sharing";
 import { LocaleProvider } from "@/lib/i18n/client";
@@ -48,6 +49,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           <Notices />
         </LocaleProvider>
         <Sharing />
+        <KeptScreens />
       </body>
     </html>
   );

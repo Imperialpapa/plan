@@ -2,14 +2,14 @@ import type { CatchUp, Kind, Metric } from "../plan";
 import type { Reason } from "../share/api";
 
 export const ko = {
-  appName: "눈금",
-  tagline: "계획이 지금 어디쯤인지 보여주는 플래너",
+  appName: "계획",
+  tagline: "목표가 지금 어디쯤인지 보여주는 플래너",
   description: "올해, 이번 달, 오늘의 목표를 세우고 계획대로 가고 있는지 확인하세요.",
 
   nav: {
     label: "주 메뉴",
     today: "오늘",
-    plans: "계획",
+    plans: "목표",
     review: "돌아보기",
     settings: "설정",
     add: "목표 추가",
@@ -212,7 +212,7 @@ export const ko = {
   },
 
   plans: {
-    title: (year: number) => `${year}년 계획`,
+    title: (year: number) => `${year}년 목표`,
     showYear: (year: number) => `${year}년 보기`,
     yearGoals: "연간 목표",
     noYearGoals: "이 해에 이루고 싶은 것을 적어 보세요.",
