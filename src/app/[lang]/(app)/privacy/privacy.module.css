@@ -24,12 +24,6 @@
   color: var(--ink-soft);
 }
 
-.draft {
-  padding: 14px 18px;
-  border: 1.5px solid var(--mark);
-  border-radius: var(--radius);
-}
-
 .facts > div {
   display: grid;
   gap: 2px 20px;

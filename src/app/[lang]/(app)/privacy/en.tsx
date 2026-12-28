@@ -1,23 +1,14 @@
-import { Facts, OPERATOR } from "./facts";
-import styles from "./privacy.module.css";
+import { EFFECTIVE_FROM, Facts, OPERATOR } from "./facts";
 
 /* The same policy as ko.tsx, in English. */
 
 export function PolicyEn() {
-  const operator = OPERATOR?.name ?? "the operator (name to be confirmed)";
   return (
     <>
-      {OPERATOR ? (
-        <p className="soft">Notch, in effect from {OPERATOR.effectiveFrom}</p>
-      ) : (
-        <p className={styles.draft}>
-          <strong>This is a draft.</strong> The operator&rsquo;s name and contact and the date it takes effect are still
-          being settled. What it says matches how the app works today.
-        </p>
-      )}
+      <p className="soft">Notch, in effect from {EFFECTIVE_FROM.en}</p>
       <p>
         Notch is a free web app for setting yearly, monthly and daily goals and keeping track of them. It is run from Korea
-        by {operator}. This policy explains how your personal data is handled, as Article 30 of the Korean Personal
+        by {OPERATOR.name} (&ldquo;the operator&rdquo;). This policy explains how your personal data is handled, as Article 30 of the Korean Personal
         Information Protection Act (PIPA) requires. If the two versions differ, the Korean one applies.
       </p>
 
@@ -30,7 +21,10 @@ export function PolicyEn() {
         </li>
         <li>When you open a page, your IP address and browser details appear in the access log of the host (Vercel).</li>
         <li>There are no advertising or analytics tools, and nothing is passed on to third parties.</li>
-        <li>Vercel (hosting) and Databricks (the Neon database) process data for the app, both outside Korea.</li>
+        <li>
+          Vercel (hosting), Databricks (the Neon database) and Google (Gmail, for mail to the operator) process data for the
+          app, all three outside Korea.
+        </li>
       </ul>
 
       <h2>1. What it is used for</h2>
@@ -38,13 +32,16 @@ export function PolicyEn() {
         <li>Accounts and logging in: telling accounts apart and keeping you logged in</li>
         <li>Sharing between devices: holding encrypted goals and passing them to your other devices</li>
         <li>Security and operation: limiting attempts to guess passwords and finding the cause of errors</li>
+        <li>Questions and requests: reading and answering mail sent to the operator</li>
       </ul>
       <p>It is not used for advertising, marketing or analysing what you do.</p>
 
       <h2>2. What is processed</h2>
       <p>
         All of this is needed to provide the service you ask for (PIPA Article 15(1)4, entering into and performing a
-        contract), so no separate consent is asked for.
+        contract), so no separate consent is asked for. Mail to the operator is processed under Article 15(1)2 (a legal duty)
+        if it is a request about personal data, and otherwise under Article 15(1)6 (the legitimate interest in reading and
+        answering it).
       </p>
       <Facts
         rows={[
@@ -65,6 +62,7 @@ export function PolicyEn() {
             "When you open a page, even without an account",
             "Your IP address, the time, details of your browser and device, and the address you asked for. The host writes these to its access log. The address can contain the date you are looking at or a random id that tells goals apart, but never a goal's title or contents",
           ],
+          ["When you write to the operator", "Your email address, any name and contact details you give, the message and its attachments"],
         ]}
       />
       <h3>What is never sent to the server</h3>
@@ -97,6 +95,10 @@ export function PolicyEn() {
             "Access log (Vercel)",
             "For its free plan, Vercel states 1 hour for request logs and 12 hours for observability data. How long it keeps them internally is not published.",
           ],
+          [
+            "Mail to the operator",
+            "One year from the final answer, in case you write about the same matter again. After that it is deleted from the mailbox and its trash.",
+          ],
         ]}
       />
 
@@ -115,13 +117,14 @@ export function PolicyEn() {
         rows={[
           ["Vercel Inc.", "Hosting of the pages and the server, and the access log"],
           ["Databricks, Inc.", "The database (Neon) and its restore history"],
+          ["Google LLC", "Receiving and storing mail sent to the operator (Gmail)"],
         ]}
       />
 
       <h2>7. Transfer outside Korea</h2>
       <p>
         To perform the contract with you, processing and storage are entrusted to companies outside Korea. This is disclosed
-        under PIPA Article 28-8(1)3.
+        under PIPA Article 28-8(1)3. The storage of mail to the operator (Gmail) is disclosed in the same way.
       </p>
       <h3>Vercel Inc.</h3>
       <Facts
@@ -145,10 +148,25 @@ export function PolicyEn() {
           ["Kept for", "As stated in section 3"],
         ]}
       />
+      <h3>Google LLC (Gmail)</h3>
+      <Facts
+        rows={[
+          ["Contact", "As described in Google's privacy policy, policies.google.com/privacy"],
+          [
+            "Countries",
+            "United States (where the company is) and the countries where Google runs data centres. Which of them a message is stored in is not published",
+          ],
+          ["Data", "Mail sent to the operator"],
+          ["When and how", "By email, when you write to the operator"],
+          ["Purpose", "Receiving and storing the mail"],
+          ["Kept for", "As stated for mail to the operator in section 3"],
+        ]}
+      />
       <h3>If you don&rsquo;t want this</h3>
       <p>
         Without an account, or once you delete it, nothing goes to the database. Everything still works on a single device,
-        except sharing between devices. The access log is needed to show you the pages, so it can&rsquo;t be refused
+        except sharing between devices. Nothing goes to Google unless you write to the operator, and you can delete your plans
+        and your account in the app without writing. The access log is needed to show you the pages, so it can&rsquo;t be refused
         separately; the way to avoid it is not to use the app.
       </p>
 
@@ -198,8 +216,8 @@ export function PolicyEn() {
       <h2>12. Who is responsible</h2>
       <Facts
         rows={[
-          ["Name", OPERATOR?.name ?? "To be confirmed"],
-          ["Contact", OPERATOR ? <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a> : "To be confirmed"],
+          ["Name", `${OPERATOR.name} (the operator)`],
+          ["Contact", <a key="mail" href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>],
         ]}
       />
 

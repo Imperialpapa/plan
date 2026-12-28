@@ -55,7 +55,7 @@ npm run dev                  # http://localhost:3000
 - `src/app/api/`: 서버가 하는 일의 전부. 로그인(`auth`), 암호화된 사본 보관(`share`), 예전 계정의 계획을 기기로 넘기기
   (`old-plans`). 화면은 모두 미리 만들어 둔 정적 파일이고 계획은 들어 있지 않습니다.
 - `src/app/[lang]/(app)/privacy/`: 개인정보 처리방침. 저장하거나 보내는 것을 바꾸면 여기도 함께 고칩니다. 운영자 이름과
-  연락처, 시행일은 `facts.tsx`의 `OPERATOR`에 적습니다. 비어 있는 동안에는 화면에 "초안"이라고 나옵니다.
+  연락처, 시행일은 `facts.tsx`에 있고, 내용을 고치면 시행일도 바꿉니다.
 - `src/lib/i18n/`: 문구(`ko.ts`, `en.ts`)와 날짜, 숫자 형식. `en.ts`에 빠진 문구가 있으면 타입 검사가 실패합니다.
 - `src/proxy.ts`: 언어를 골라 `src/app/[lang]/`의 화면으로 연결합니다. 주소에는 언어가 드러나지 않습니다.
 - `drizzle/`: 데이터베이스 변경 이력. `src/lib/db/schema.ts`를 고친 뒤 `npm run db:generate`로 만듭니다.
