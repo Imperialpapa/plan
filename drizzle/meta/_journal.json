@@ -15,6 +15,13 @@
       "when": 1798272591857,
       "tag": "0001_shared_copies",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798511905424,
+      "tag": "0002_recovery",
+      "breakpoints": true
     }
   ]
 }

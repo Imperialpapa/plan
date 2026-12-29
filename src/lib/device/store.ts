@@ -4,7 +4,7 @@
  * so several open tabs never overwrite each other's work.
  */
 import type { StoredGoal } from "./goals";
-import { type DeviceState, EMPTY } from "./state";
+import { ADDED_LATER, type DeviceState, EMPTY } from "./state";
 
 const DATABASE = "plan";
 const GOALS = "goals";
@@ -74,7 +74,8 @@ async function read(tx: IDBTransaction): Promise<Snapshot> {
   const setup: Setup | undefined = await answer(tx.objectStore(SETUP).get(KEY));
   if (memory && memory.revision === setup?.revision) return memory;
   const goals: StoredGoal[] = await answer(tx.objectStore(GOALS).getAll());
-  return { ...EMPTY, revision: 0, ...setup, goals: new Map(goals.map((goal) => [goal.id, goal])) };
+  const share = setup?.share ? { ...ADDED_LATER, ...setup.share } : null;
+  return { ...EMPTY, revision: 0, ...setup, share, goals: new Map(goals.map((goal) => [goal.id, goal])) };
 }
 
 /** Only what changed is written. Unchanged goals are still the same objects. */

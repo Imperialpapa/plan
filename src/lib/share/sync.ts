@@ -3,9 +3,9 @@
  * person has an account.
  */
 import { useSyncExternalStore } from "react";
-import { type DeviceState, type Share, withCopy } from "../device/state";
+import { type DeviceState, type Share, startOver, withCopy } from "../device/state";
 import { getState, load, subscribe, update } from "../device/store";
-import { fetchCopy, reasonOf, type Reason, sendCopy, ShareError } from "./api";
+import { fetchCopy, type FoundCopy, reasonOf, type Reason, sendCopy, ShareError } from "./api";
 import { readCopy, rewrite, writeCopy } from "./copy";
 import { decryptCopy, digest, encryptCopy } from "./crypto";
 
@@ -36,27 +36,39 @@ export const useSyncStatus = () => useSyncExternalStore(watch, getStatus, getSta
 /* ---- One exchange with the server ---- */
 
 /** Changes where this device stands with its account, unless the person has left that account meanwhile. */
-const updateShare = (userId: string, change: (state: DeviceState, share: Share) => Partial<DeviceState>) =>
+export const updateShare = (userId: string, change: (state: DeviceState, share: Share) => Partial<DeviceState>) =>
   update((state) => (state.share?.userId === userId ? { ...state, ...change(state, state.share) } : state));
 
+/** What the server says about the copy besides its contents. */
+export const signsIn = ({ recovery, locked = 0 }: FoundCopy) => ({ hasRecovery: Boolean(recovery), locked });
+
 /** Fetches what other devices changed and merges it in. */
-async function pull({ userId, key, version }: Share) {
+async function pull({ userId, key, version, hasRecovery, locked }: Share) {
   const found = await fetchCopy(userId, version);
+  const signs = signsIn(found);
+  if (signs.hasRecovery !== hasRecovery || signs.locked !== locked) {
+    await updateShare(userId, (_, share) => ({ share: { ...share, ...signs } }));
+  }
   if (found.version === 0) {
     // There is no copy, or no longer. The next round sends one.
-    await updateShare(userId, (_, share) => ({ share: { ...share, version: 0, digest: "", known: [], others: [] } }));
+    await updateShare(userId, (_, share) => ({ share: startOver(share) }));
     return;
   }
   if (!found.data) return;
   const text = await decryptCopy(key, found.data, userId, found.version).catch(() => {
-    // Another device made the copy anew. Logging in again gets its key.
+    // Another device gave the copy a new key. Logging in again gets it.
     throw new ShareError("login");
   });
-  const { copy, fingerprint } = await open(text);
-  await updateShare(userId, (state, share) => withCopy(state, share, copy, found.version, fingerprint));
+  await takeIn(userId, text, found.version);
 }
 
-async function open(text: string) {
+/** Merges a version of the copy into the goals on this device. */
+export async function takeIn(userId: string, text: string, version: number) {
+  const { copy, fingerprint } = await readShared(text);
+  await updateShare(userId, (state, share) => withCopy(state, share, copy, version, fingerprint));
+}
+
+export async function readShared(text: string) {
   try {
     const copy = readCopy(text);
     return { copy, fingerprint: await digest(rewrite(copy).text) };
@@ -106,8 +118,8 @@ async function exchange(isLeaving: boolean) {
 }
 
 /** With several tabs open, they take turns. */
-async function inTurn(run: () => Promise<void>): Promise<void> {
-  await navigator.locks.request("plan-share", run);
+export async function inTurn<T>(run: () => Promise<T>): Promise<T> {
+  return navigator.locks.request("plan-share", run);
 }
 
 let running: Promise<void> | undefined;
@@ -128,7 +140,10 @@ export function sync({ isLeaving = false } = {}): Promise<void> {
     } catch (error) {
       const reason = reasonOf(error);
       if (reason === "login") {
-        await updateShare(share.userId, (_, now) => ({ share: { ...now, needsLogin: true } }));
+        // Unless the person has logged in again meanwhile, in another tab.
+        await updateShare(share.userId, (_, now) =>
+          now.protectedKey === share.protectedKey ? { share: { ...now, needsLogin: true } } : {},
+        );
       }
       report(reason);
     }

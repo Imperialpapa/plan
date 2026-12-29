@@ -29,7 +29,32 @@ export type Share = {
   sharesNew: SharesNew;
   /** The server no longer accepts this device's login. */
   needsLogin: boolean;
+  /** There is a link that opens the copy without the password. */
+  hasRecovery: boolean;
+  /** How many copies on the server wait for an earlier password. */
+  locked: number;
 };
+
+type Account = Pick<Share, "userId" | "email" | "key" | "protectedKey" | "sharesNew">;
+
+/** Where a device stands that has seen nothing of the shared copy yet. */
+const UNSEEN = { version: 0, digest: "", known: [], others: [] };
+/** Missing on devices that have been sharing since before 30 December 2026. */
+export const ADDED_LATER = { hasRecovery: false, locked: 0 };
+
+export const newShare = (account: Account): Share => ({
+  ...account,
+  ...UNSEEN,
+  ...ADDED_LATER,
+  removed: [],
+  needsLogin: false,
+});
+
+/**
+ * For a copy that isn't the one this device knew. A goal that is missing from
+ * it wasn't necessarily deleted, so nothing may be concluded from before.
+ */
+export const startOver = (share: Share): Share => ({ ...share, ...UNSEEN });
 
 /** The app used to keep plans on the server. These were moved here, but the account and its plans are still there. */
 export type OldCopy = { userId: string; email: string; count: number };
@@ -92,6 +117,25 @@ export function withCopy(state: DeviceState, share: Share, copy: SharedCopy, ver
       others: othersIn(copy, state.goals, share.removed),
       sharesNew: mergeSharesNew(share.sharesNew, copy.sharesNew),
     },
+  };
+}
+
+/**
+ * Takes in a copy from before the password was reset. Whatever it holds is
+ * shared again, unless it was deleted here since or has a private version.
+ * `known` is what this device knew of that copy.
+ */
+export function withLocked(state: DeviceState, share: Share, copy: SharedCopy, known: string[]): DeviceState {
+  const others = new Map(share.others.map((goal) => [goal.id, goal]));
+  for (const theirs of othersIn(copy, state.goals, share.removed)) {
+    const other = others.get(theirs.id);
+    others.set(theirs.id, other ? mergeGoal({ ...other, isShared: true }, theirs) : theirs);
+  }
+  return {
+    ...state,
+    goals: mergeCopy(state.goals, copy, known, share.removed),
+    clock: Math.max(state.clock, latestIn(copy)),
+    share: { ...share, others: [...others.values()], sharesNew: mergeSharesNew(share.sharesNew, copy.sharesNew) },
   };
 }
 

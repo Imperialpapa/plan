@@ -2,14 +2,16 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Confirm } from "@/components/confirm";
+import { Confirm, Question } from "@/components/confirm";
 import { notify } from "@/components/notices";
+import { PasswordForm } from "@/components/password-form";
 import { ReachChoice } from "@/components/reach-choice";
+import { Unfold } from "@/components/unfold";
 import { useAction } from "@/components/use-action";
 import { countGoals, type DeviceState, type Share } from "@/lib/device/state";
 import { useI18n } from "@/lib/i18n/client";
 import { openFresh } from "@/lib/paths";
-import { deleteAccount, logOut, setAllShared, setSharesNew } from "@/lib/share/account";
+import { deleteAccount, logOut, logOutAndErase, setAllShared, setSharesNew } from "@/lib/share/account";
 import { type SyncStatus, useSyncStatus } from "@/lib/share/sync";
 import styles from "./settings.module.css";
 
@@ -62,11 +64,6 @@ function Linked({ goals, share }: { goals: Props["goals"]; share: Share }) {
       setPicked(null);
     });
   };
-  const leave = (erases: boolean) => async () => {
-    await logOut({ erases });
-    openFresh("/settings");
-  };
-
   return (
     <>
       <div>
@@ -104,14 +101,9 @@ function Linked({ goals, share }: { goals: Props["goals"]; share: Share }) {
       </div>
 
       <div className={styles.buttons}>
-        <Confirm
-          label={words.logout}
-          question={`${words.logoutAsk}${unshared ? ` ${words.logoutLoses(unshared)}` : ""}`}
-          answers={[
-            { label: words.logoutKeep, action: leave(false) },
-            { label: words.logoutErase, action: leave(true), isDanger: true },
-          ]}
-        />
+        <Unfold label={words.logout}>
+          {({ cancel }) => <Leaving email={share.email} unshared={unshared} onCancel={cancel} />}
+        </Unfold>
         {!share.needsLogin && (
           <Confirm
             label={words.remove}
@@ -130,5 +122,47 @@ function Linked({ goals, share }: { goals: Props["goals"]; share: Share }) {
         )}
       </div>
     </>
+  );
+}
+
+/** Asks what to do with the plans on this device, and before erasing them, for the password that brings them back. */
+function Leaving({ email, unshared, onCancel }: { email: string; unshared: number; onCancel: () => void }) {
+  const words = useI18n().t.settings;
+  const [isErasing, setIsErasing] = useState(false);
+  const leave = async (goodbye: Promise<unknown>) => {
+    await goodbye;
+    openFresh("/settings");
+  };
+  const loses = unshared > 0 && words.logoutLoses(unshared);
+
+  if (isErasing) {
+    return (
+      <PasswordForm
+        email={email}
+        submitLabel={words.logoutErase}
+        isDanger
+        onSubmit={(password) => leave(logOutAndErase(password))}
+        onCancel={onCancel}
+      >
+        <p>
+          {words.logoutCheck} {loses}
+        </p>
+      </PasswordForm>
+    );
+  }
+  return (
+    <Question
+      label={words.logout}
+      question={
+        <>
+          {words.logoutAsk} {loses}
+        </>
+      }
+      answers={[
+        { label: words.logoutKeep, action: () => leave(logOut()) },
+        { label: words.logoutErase, action: async () => setIsErasing(true), isDanger: true },
+      ]}
+      onCancel={onCancel}
+    />
   );
 }

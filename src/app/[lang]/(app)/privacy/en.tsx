@@ -22,8 +22,8 @@ export function PolicyEn() {
         <li>When you open a page, your IP address and browser details appear in the access log of the host (Vercel).</li>
         <li>There are no advertising or analytics tools, and nothing is passed on to third parties.</li>
         <li>
-          Vercel (hosting), Databricks (the Neon database) and Google (Gmail, for mail to the operator) process data for the
-          app, all three outside Korea.
+          Vercel (hosting), Databricks (the Neon database) and Google (Gmail, for mail with a link to reset the password and
+          mail to the operator) process data for the app, all three outside Korea.
         </li>
       </ul>
 
@@ -31,7 +31,11 @@ export function PolicyEn() {
       <ul>
         <li>Accounts and logging in: telling accounts apart and keeping you logged in</li>
         <li>Sharing between devices: holding encrypted goals and passing them to your other devices</li>
-        <li>Security and operation: limiting attempts to guess passwords and finding the cause of errors</li>
+        <li>Resetting a password: sending a link by email to the person who asks for one, checking reset and recovery links</li>
+        <li>
+          Security and operation: limiting attempts to guess passwords or to ask for mail over and over, and finding the cause
+          of errors
+        </li>
         <li>Questions and requests: reading and answering mail sent to the operator</li>
       </ul>
       <p>It is not used for advertising, marketing or analysing what you do.</p>
@@ -55,8 +59,20 @@ export function PolicyEn() {
             "Goals and entries encrypted on your device, the encrypted key, how often they changed and when they last did",
           ],
           [
-            "When you try to sign up or log in",
-            "Your IP address, scrambled with a secret only the server knows, the number of attempts and the time of the last one",
+            "When you reset the password by email",
+            "The email address the mail goes to, your account id, a check for the link (the link, scrambled so that the server can't read it back), when the link was made and when it runs out. The link contains your email address",
+          ],
+          [
+            "When your earlier goals can't be opened after a reset",
+            "The goals and the key that are locked with your old password, and since when. They stay encrypted as they were, and are kept apart so that the old password or a recovery link can open them",
+          ],
+          [
+            "When you make a recovery link",
+            "A check for the link (scrambled in the same way), and the key encrypted so that only the link opens it, with the public value this takes",
+          ],
+          [
+            "When you try to sign up, log in or get a reset mail",
+            "Your IP address and account id, scrambled with a secret only the server knows, the number of attempts and the time of the last one",
           ],
           [
             "When you open a page, even without an account",
@@ -73,6 +89,7 @@ export function PolicyEn() {
           Your password (except when you log in to an older account, see section 14), and the key that opens your encrypted
           goals in its original form
         </li>
+        <li>A recovery link. It is made on your device, and you send it to yourself with your own mail app</li>
       </ul>
       <p>
         The operator can&rsquo;t read shared goals either, but can see the size of the encrypted data and when it changed.
@@ -90,10 +107,29 @@ export function PolicyEn() {
             "Login",
             "Until you log out, or 90 days after it was last extended. Logins that ran out are deleted when the next login comes in.",
           ],
-          ["Login attempts", "One hour from the last attempt. They are deleted when the next attempt comes in after that."],
+          [
+            "Checks for reset links",
+            "Deleted as soon as you use the link, change the password or delete the account. A link that isn't used stops working after one hour, and its check is deleted when the next request for a reset comes in after that.",
+          ],
+          [
+            "Goals locked with an old password",
+            "Until you open them, choose “Delete from the server” or delete the account.",
+          ],
+          [
+            "Checks and keys for recovery links",
+            "Until you remove the link, make a new one or delete the account. Those that belong to locked goals are deleted together with them.",
+          ],
+          [
+            "Attempts to log in or get a reset mail",
+            "One hour from the last attempt. They are deleted when the next attempt comes in after that.",
+          ],
           [
             "Access log (Vercel)",
             "For its free plan, Vercel states 1 hour for request logs and 12 hours for observability data. How long it keeps them internally is not published.",
+          ],
+          [
+            "Reset mails sent by the operator",
+            "At most one year from the day they were sent. By then they are deleted from the sent mail and the trash.",
           ],
           [
             "Mail to the operator",
@@ -117,14 +153,14 @@ export function PolicyEn() {
         rows={[
           ["Vercel Inc.", "Hosting of the pages and the server, and the access log"],
           ["Databricks, Inc.", "The database (Neon) and its restore history"],
-          ["Google LLC", "Receiving and storing mail sent to the operator (Gmail)"],
+          ["Google LLC", "Sending reset mails, and receiving and storing mail sent to the operator (Gmail)"],
         ]}
       />
 
       <h2>7. Transfer outside Korea</h2>
       <p>
         To perform the contract with you, processing and storage are entrusted to companies outside Korea. This is disclosed
-        under PIPA Article 28-8(1)3. The storage of mail to the operator (Gmail) is disclosed in the same way.
+        under PIPA Article 28-8(1)3. Sending and storing mail (Gmail) is disclosed in the same way.
       </p>
       <h3>Vercel Inc.</h3>
       <Facts
@@ -142,8 +178,14 @@ export function PolicyEn() {
         rows={[
           ["Contact", "privacy@databricks.com"],
           ["Countries", "Singapore (where the database is), United States (where the company is)"],
-          ["Data", "Account, login, encrypted goals and login attempts"],
-          ["When and how", "Each time you sign up, log in or share, over an encrypted connection"],
+          [
+            "Data",
+            "Account, login, encrypted goals including locked ones, checks for reset and recovery links, the key a recovery link opens, and attempts",
+          ],
+          [
+            "When and how",
+            "Each time you sign up, log in, share, reset the password or make a recovery link, over an encrypted connection",
+          ],
           ["Purpose", "Storing the database"],
           ["Kept for", "As stated in section 3"],
         ]}
@@ -156,18 +198,22 @@ export function PolicyEn() {
             "Countries",
             "United States (where the company is) and the countries where Google runs data centres. Which of them a message is stored in is not published",
           ],
-          ["Data", "Mail sent to the operator"],
-          ["When and how", "By email, when you write to the operator"],
-          ["Purpose", "Receiving and storing the mail"],
-          ["Kept for", "As stated for mail to the operator in section 3"],
+          ["Data", "The email address of someone who asks for a reset mail and the link in it, and mail sent to the operator"],
+          [
+            "When and how",
+            "From the server over an encrypted connection, when you ask for a reset mail. By email, when you write to the operator",
+          ],
+          ["Purpose", "Sending reset mails, and receiving and storing mail"],
+          ["Kept for", "As stated for reset mails and mail to the operator in section 3"],
         ]}
       />
       <h3>If you don&rsquo;t want this</h3>
       <p>
         Without an account, or once you delete it, nothing goes to the database. Everything still works on a single device,
-        except sharing between devices. Nothing goes to Google unless you write to the operator, and you can delete your plans
-        and your account in the app without writing. The access log is needed to show you the pages, so it can&rsquo;t be refused
-        separately; the way to avoid it is not to use the app.
+        except sharing between devices. Nothing goes to Google unless you ask for a reset mail or write to the operator. You can
+        also change the password in the settings of a device that is logged in, or with a recovery link, and you can delete your
+        plans and your account in the app without writing. The access log is needed to show you the pages, so it can&rsquo;t be
+        refused separately; the way to avoid it is not to use the app.
       </p>
 
       <h2>8. Cookies and browser storage</h2>
@@ -200,6 +246,11 @@ export function PolicyEn() {
           someone acting for you, will get an answer within 10 days.
         </li>
         <li>The operator can&rsquo;t open encrypted goals, and so can&rsquo;t look anything up in them or change them for you.</li>
+        <li>
+          If you forget the password, you can choose a new one in the settings of a device that is logged in, with a recovery
+          link or by email. Getting back the goals you shared takes a device that has them, the old password or a recovery
+          link. The operator can&rsquo;t bring them back for you.
+        </li>
       </ul>
 
       <h2>10. Children under 14</h2>
@@ -212,8 +263,17 @@ export function PolicyEn() {
           Their key is protected by another one made from your password, with many rounds that make guessing slow
           (PBKDF2-SHA-256, 600,000 rounds).
         </li>
+        <li>
+          If you make a recovery link, the key is encrypted once more so that the link opens it too (ECDH P-256, AES-256-GCM).
+          The link is never sent to the server. Anyone who has it can see your goals without the password, so don&rsquo;t show
+          it to others.
+        </li>
         <li>Your password is never sent, and the server stores even the login check in scrambled form.</li>
-        <li>All connections are encrypted (HTTPS), and many login attempts in a short time are blocked for a while.</li>
+        <li>A reset link works once, within an hour.</li>
+        <li>
+          All connections between your device and the server are encrypted (HTTPS), and many attempts to log in or requests for
+          a reset mail in a short time are blocked for a while.
+        </li>
         <li>No IP address or browser details are stored with your account.</li>
       </ul>
 
@@ -251,6 +311,10 @@ export function PolicyEn() {
         rows={[
           [
             EFFECTIVE_FROM.en,
+            "Passwords can be reset by email, and there are recovery links. This changes what is processed and for how long (sections 1, 2 and 3), adds the sending of reset mails by Google (6 and 7), and describes what to do about a forgotten password (9) and how all of it is protected (11).",
+          ],
+          [
+            "29 December 2026",
             "The app is called Plan instead of Notch, and section 8 lists the screens kept on your device. The personal data that is processed stays the same.",
           ],
           ["28 December 2026", "The first policy in effect."],

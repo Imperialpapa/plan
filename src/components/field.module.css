@@ -1,0 +1,23 @@
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.head label {
+  font-weight: 500;
+}
+
+/* Easy to hit, without pushing the field down. */
+.head button {
+  flex: none;
+  margin: -8px -10px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

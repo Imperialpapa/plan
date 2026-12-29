@@ -1,24 +1,13 @@
 /** Making, entering and leaving an account. All of it happens only because the person asked for it. */
 import { bringIn } from "../device/backup";
 import { shareEach } from "../device/goals";
-import { EMPTY, type Share, withAllShared, withGoals, withoutShare } from "../device/state";
+import { EMPTY, newShare, withAllShared, withGoals, withoutShare } from "../device/state";
 import { getState, load, update } from "../device/store";
 import * as api from "./api";
 import { reasonOf, ShareError } from "./api";
-import { createCopyKey, keysFromPassword, normalizeEmail, openCopyKey } from "./crypto";
-import { finishSharing, sync } from "./sync";
-
-type Start = Pick<Share, "userId" | "email" | "key" | "protectedKey" | "sharesNew">;
-
-const newShare = (start: Start): Share => ({
-  ...start,
-  version: 0,
-  digest: "",
-  known: [],
-  removed: [],
-  others: [],
-  needsLogin: false,
-});
+import { createCopyKey, keysFromPassword, normalizeEmail, type PasswordKeys } from "./crypto";
+import { sync } from "./sync";
+import { enter, provePassword } from "./unlock";
 
 /** `sharesNew` and `sharesExisting` are what the person chose for goals to come and for the ones they already have. */
 export async function createAccount(
@@ -45,21 +34,29 @@ export async function createAccount(
  */
 export async function logIn(email: string, password: string) {
   const address = normalizeEmail(email);
-  const { loginSecret, guard } = await keysFromPassword(address, password);
+  const keys = await keysFromPassword(address, password);
   await dropOldAccount();
-  const userId = await api.signIn(address, loginSecret);
-  const { protectedKey } = await api.fetchCopy(userId, 0);
-  const keys = protectedKey
-    ? { protectedKey, key: await openCopyKey(guard, protectedKey, userId).catch(() => fail("unreadable")) }
-    : await createCopyKey(guard, userId);
-  await update((state) => {
-    if (state.share?.userId === userId) return { ...state, share: { ...state.share, ...keys, needsLogin: false } };
-    // Nothing is shared by itself until the copy says what the person chose.
-    const share = newShare({ userId, email: address, ...keys, sharesNew: { value: false, at: 0 } });
-    // The same email again is the same person with a new account. Anyone else is asked about the goals first.
-    return { ...(state.share?.email === address ? state : withoutShare(state)), share };
-  });
-  await sync();
+  await logInWith(address, keys);
+}
+
+export async function logInWith(email: string, { loginSecret, guard }: PasswordKeys) {
+  const { userId, isOld } = await api.signIn(email, loginSecret);
+  // An account from when the plans were kept on the server, with a password that was reset by mail. It can't share.
+  if (isOld) await moveOldPlans();
+  else await enter({ userId, email }, guard);
+}
+
+/** Sets a new password with the link from the mail, and logs in with it. */
+export async function resetPassword(token: string, email: string, password: string) {
+  const keys = await keysFromPassword(email, password);
+  const isSet = await api.resetPassword(token, keys.loginSecret);
+  try {
+    await logInWith(email, keys);
+  } catch (error) {
+    // The link may have been used by this very form, when only the answer didn't arrive. Then logging in worked.
+    if (!isSet && reasonOf(error) === "credentials") fail("link");
+    throw error;
+  }
 }
 
 const fail = (reason: api.Reason): never => {
@@ -76,11 +73,17 @@ export const setSharesNew = (value: boolean) =>
 export const setAllShared = (isShared: boolean) =>
   update((state) => withAllShared(state, isShared));
 
-/** Leaves the plans on this device, or takes them off once the shared copy has all there is to share. */
-export async function logOut({ erases }: { erases: boolean }) {
-  if (erases) await finishSharing();
+/** Leaves the plans on this device. */
+export async function logOut() {
   if (!getState()?.share?.needsLogin) await api.signOut();
-  await update((state) => (erases ? { ...EMPTY, clock: state.clock } : withoutShare(state)));
+  await update(withoutShare);
+}
+
+/** Takes the plans off this device, once it is certain that the password brings them back. */
+export async function logOutAndErase(password: string) {
+  await provePassword(password);
+  await api.signOut();
+  await update((state) => ({ ...EMPTY, clock: state.clock }));
 }
 
 /** Deletes everything the server has. The plans stay on the devices they are on. */

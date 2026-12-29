@@ -7,6 +7,7 @@ import {
   date,
   index,
   integer,
+  jsonb,
   numeric,
   pgTable,
   smallint,
@@ -16,6 +17,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import type { Kind, Metric } from "../plan";
+import type { Recovery } from "../share/crypto";
 
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 const updatedAt = () =>
@@ -112,8 +114,34 @@ export const vaults = pgTable("vaults", {
   /** The key to `data`, protected by a key made from the person's password. */
   protectedKey: text("protected_key").notNull(),
   data: text("data").notNull(),
+  /** Set while there is a recovery link: a digest of the secret in it, and what it needs to open `data`. */
+  recoveryHash: text("recovery_hash").unique(),
+  recovery: jsonb("recovery").$type<Recovery>(),
+  /** Later than 1 when the copy before was set aside. For devices that only knew that one, this one is new. */
+  firstVersion: integer("first_version").notNull().default(1),
   updatedAt: updatedAt(),
 });
+
+/**
+ * Copies that couldn't be opened any more after the password was reset by mail.
+ * They wait for the earlier password, or for the recovery link made for them.
+ */
+export const lockedCopies = pgTable(
+  "locked_copies",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    version: integer("version").notNull(),
+    protectedKey: text("protected_key").notNull(),
+    data: text("data").notNull(),
+    recoveryHash: text("recovery_hash").unique(),
+    recovery: jsonb("recovery").$type<Recovery>(),
+    lockedAt: timestamp("locked_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("locked_copies_user_idx").on(t.userId)],
+);
 
 /* ---- Plans from before they moved to the devices. Read once to take them over, never written. ---- */
 

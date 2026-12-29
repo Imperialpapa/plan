@@ -7,9 +7,7 @@ import { lt } from "drizzle-orm";
 import { createAttemptCounter } from "./attempts";
 import { type Db, getDb } from "./db";
 import { account, rateLimit, session, user, verification } from "./db/schema";
-
-/** What a device sends in place of the password, see lib/share/crypto: 32 bytes as text. */
-const LOGIN_SECRET = /^[A-Za-z0-9+/]{43}=$/;
+import { dropResetTokens, secretSchema } from "./password";
 
 /**
  * Accounts exist only to share plans between one person's devices, so they
@@ -23,7 +21,8 @@ function createAuth(db: Db) {
       schema: { user, session, account, verification, rateLimit },
     }),
     emailAndPassword: { enabled: true },
-    user: { deleteUser: { enabled: true } },
+    // Everything else goes with the account by itself.
+    user: { deleteUser: { enabled: true, afterDelete: async ({ id }) => void (await dropResetTokens(db, id)) } },
     session: {
       // Counted from the last time the device got in touch.
       expiresIn: 90 * 24 * 60 * 60,
@@ -46,7 +45,7 @@ function createAuth(db: Db) {
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
         // A page left open since before the plans moved to the devices would send the password itself.
-        if (ctx.path === "/sign-up/email" && !LOGIN_SECRET.test(String(ctx.body?.password))) {
+        if (ctx.path === "/sign-up/email" && !secretSchema.safeParse(ctx.body?.password).success) {
           throw new APIError("BAD_REQUEST", { message: "Reload the page and try again.", code: "OUTDATED_PAGE" });
         }
       }),
@@ -71,8 +70,18 @@ export function getAuth() {
   return auth;
 }
 
-/** Who sent this request, or null for someone who isn't logged in. */
-export async function getUser(request: Request) {
-  const found = await (await getAuth()).api.getSession({ headers: request.headers });
-  return found?.user ?? null;
+/** The login a request comes with: the person and the session. Null for someone who isn't logged in. */
+const getLogin = async (request: Request) => (await getAuth()).api.getSession({ headers: request.headers });
+
+/** Who sent this request. */
+export const getUser = async (request: Request) => (await getLogin(request))?.user ?? null;
+
+/**
+ * The same for a device that shares. It says which account it means
+ * (Plan-User). If someone else has logged in there since, the two differ, and
+ * null keeps everything from getting mixed up.
+ */
+export async function getSharer(request: Request) {
+  const login = await getLogin(request);
+  return login?.user.id === request.headers.get("Plan-User") ? login : null;
 }

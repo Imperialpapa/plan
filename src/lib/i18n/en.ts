@@ -44,7 +44,7 @@ export const en: Dictionary = {
     signupTitle: "Sign up",
     email: "Email",
     password: "Password",
-    passwordHint: (min) => `At least ${min} characters. It is the key to your goals, so nobody can recover it for you.`,
+    passwordHint: (min) => `At least ${min} characters. It is the key to your goals, so nobody can look it up for you.`,
     sharesNew: "Where do you want to see goals you add from now on?",
     sharesExisting: (count) =>
       `Where do you want to see the ${count === 1 ? "goal" : `${count} goals`} you already have?`,
@@ -60,17 +60,128 @@ export const en: Dictionary = {
     server: {
       email: { name: "Your email", what: "To log you in." },
       secret: { name: "A login check", what: "Made from your password on this device. The password itself is never sent." },
-      copy: { name: "Encrypted goals", what: "Only the ones you share. They open only on devices that know the password." },
+      copy: { name: "Encrypted goals", what: "Only the ones you share. They open only with your password or recovery link." },
+      link: { name: "A recovery link check", what: "Only if you make a recovery link. The link itself is never sent." },
     },
     forgotTitle: "If you forget the password",
-    forgot:
-      "Your plans are still on the devices you used. On one that is logged in, delete the account in the settings, then sign up again to share them again. If none is logged in, sign up with another email. If no device has your plans any more, they can't be recovered.",
+    forgot: {
+      device: {
+        name: "If a device is logged in",
+        what: "Choose a new password in its settings. You don't need the old one.",
+      },
+      link: {
+        name: "If you kept a recovery link",
+        what: "Open it and choose a new password, and all your plans come back. You can make the link in the settings and send it to yourself.",
+      },
+      mail: {
+        name: "If you have neither",
+        what: "Get a link by email on the login page. Plans you shared stay locked with the old password, but the ones on your devices are still there.",
+      },
+      nothing: {
+        name: "If not",
+        what: "Sign up with another email. The plans on the devices you used are still there.",
+      },
+    },
+  },
+
+  password: {
+    show: "Show",
+    showLong: "Show password",
+    hide: "Hide",
+    hideLong: "Hide password",
+    again: "Password again",
+    differs: "The two passwords don't match.",
+    fresh: "New password",
+    freshAgain: "New password again",
+    change: "Change password",
+    changeHint:
+      "You don't need the old one. Your other devices will be logged out. The plans on them stay, and are shared again once you log in there with the new password.",
+    changed: "Password changed. Log in again with it on your other devices.",
+  },
+
+  reset: {
+    link: "I forgot my password",
+    title: "Choose a new password",
+    intro: "Enter the email you signed up with, and we'll send you a link to choose a new password.",
+    better: "If you once sent yourself a recovery link, open that instead. It brings all your plans back.",
+    send: "Send the link",
+    sent: (email) => `A link is on its way to ${email}. Open it within an hour.`,
+    notThere: "If no mail arrives, look in the spam folder and check that this is the email you signed up with.",
+    otherEmail: "Enter another email",
+    newTitle: "Choose a new password",
+    newIntro: (email) => `Choose a new password for ${email}.`,
+    effect: "You'll be logged out on every device. Log in with the new password on one that has your plans to share them again.",
+    submit: "Change password and log in",
+    unavailable: "Choosing a new password by email isn't available at the moment.",
+  },
+  resetMail: {
+    subject: "[Plan] Choose a new password",
+    open: "Open this link to choose a new password for the Plan app. It works once, within an hour.",
+    button: "Choose a new password",
+    after: [
+      "You'll be logged out on every device. The plans on your devices stay where they are.",
+      "If you once sent yourself a recovery link, open that instead. It brings back all the plans you shared. Search your mailbox for “Recovery link for the Plan app”.",
+      "If you didn't ask for this, ignore this mail. Nothing will change.",
+    ],
+  },
+
+  recovery: {
+    title: "Recovery link",
+    about:
+      "This link brings back your login and all your plans if you forget the password. It is made on this device and never sent to the server, so send it to your own email.",
+    exists: "You have a recovery link. If you can't find it in your mailbox, make a new one. The old one will stop working.",
+    make: "Make a recovery link",
+    remake: "Make a new one",
+    makeAsk: "Making a link takes your password. If you don't remember it, change it first.",
+    drop: "Remove",
+    dropAsk: "The link you kept will stop working, and you couldn't get your plans back without the password. Remove it?",
+    dropped: "The recovery link is gone.",
+    made: "Your recovery link is ready. Send it to your own email before you forget.",
+    warning: "Anyone who has the link can see your plans without the password. Don't pass it on.",
+    mail: "Send to my email",
+    copy: "Copy link",
+    copied: "Link copied. Paste it somewhere only you can see.",
+    notCopied: "Couldn't copy. Press and hold the link to copy it.",
+    close: "Done, I sent it",
+    subject: "Recovery link for the Plan app",
+    letter: (link) =>
+      `If you forget your password, open this link to choose a new one and get back all the plans you shared.\n\n${link}\n\nAnyone who has this link can see your plans without the password. Don't pass it on.`,
+
+    stepTitle: "Be ready in case you forget the password",
+    later: "Later",
+    laterHint: "You can make one in the settings at any time.",
+    toPlans: "Go to my plans",
+
+    useTitle: "Get your plans back",
+    checking: "Checking the link.",
+    use: (email) => `Choose a new password for ${email}, and all the plans you shared come back.`,
+    submit: "Change password and get them back",
+    cut: "The link seems to be cut off. Copy all of it from the mail and open it again.",
+    gone: "This link no longer works. You have made a newer one, removed it, or deleted the account.",
+    before: "This link opens the plans you shared before you chose a new password by email.",
+    logInFirst: (email) => `Log in as ${email} on this device first, then open the link again.`,
+    open: "Open the earlier plans",
+  },
+
+  locked: {
+    title: "Some plans are locked with your old password",
+    text: "You shared them before you chose a new password by email. They open with the old password, if you remember it, or with your recovery link.",
+    open: "Open with the old password",
+    password: "Old password",
+    submit: "Open",
+    opened: (count) => `${s(count, "goal")} unlocked.`,
+    remove: "Delete from the server",
+    removeAsk: "They can't be recovered after that. Only delete them if this device has all the plans you need.",
+    removed: "The locked plans are gone from the server.",
   },
 
   problem: {
     offline: "Couldn't reach the internet. Check your connection and try again.",
     login: "You've been logged out. Log in again first.",
     credentials: "That email and password don't match.",
+    password: "That's not the right password.",
+    link: "This link has been used or has run out. Get another one.",
+    mail: "Couldn't send the mail. Try again in a moment.",
     emailTaken: "That email already has an account. Log in instead.",
     tooMany: "Too many attempts. Wait a moment, then try again.",
     unreadable: "Couldn't open the shared goals. Reload the page and try again.",
@@ -359,6 +470,8 @@ export const en: Dictionary = {
       `If you delete them, the ${here === 1 ? "goal" : `${here} goals`} kept only on this device can't be recovered.`,
     logoutKeep: "Log out, keep plans",
     logoutErase: "Log out, delete plans",
+    logoutCheck:
+      "This makes sure that you can log in again. If you don't remember the password, use “Change password” before you delete anything.",
     remove: "Delete account",
     removeAsk:
       "Your email, login and encrypted goals will be deleted from the server, and sharing ends. Your plans stay on the devices they are on. Delete the account?",

@@ -6,7 +6,8 @@ import { account, checkins, goals, session, user, vaults } from "@/lib/db/schema
 import { createTestDb, START_MS } from "@/lib/db/testing";
 import { POST as auth } from "./auth/[...all]/route";
 import { DELETE as deleteOldPlans, GET as getOldPlans } from "./old-plans/route";
-import { GET as getCopy, PUT as putCopy } from "./share/route";
+import { PUT as putCopy } from "./share/route";
+import { as, type Device, open, read, secretOf, send, write } from "./testing";
 
 let db: Db;
 vi.mock("@/lib/db", () => ({ getDb: async () => db }));
@@ -21,42 +22,6 @@ beforeEach(async () => {
 afterEach(() => {
   vi.restoreAllMocks();
 });
-
-/* ---- A device ---- */
-
-const ORIGIN = "http://localhost:3000";
-const secretOf = (letter: string) => `${letter.repeat(43)}=`;
-
-type Device = { cookie: string; userId: string };
-type Handler = (request: Request) => Promise<Response>;
-
-async function send(handler: Handler, method: string, path: string, body?: object, headers: Record<string, string> = {}) {
-  const response = await handler(
-    new Request(ORIGIN + path, {
-      method,
-      body: body && JSON.stringify(body),
-      headers: {
-        Origin: ORIGIN,
-        "Content-Type": "application/json",
-        "User-Agent": "Test browser",
-        "X-Forwarded-For": "203.0.113.7",
-        ...headers,
-      },
-    }),
-  );
-  return { status: response.status, body: await response.json().catch(() => null), response };
-}
-
-async function open(path: "sign-up" | "sign-in", email: string, password: string): Promise<Device> {
-  const { status, body, response } = await send(auth, "POST", `/api/auth/${path}/email`, { name: "Ann", email, password });
-  expect(status).toBe(200);
-  return { cookie: response.headers.get("set-cookie")?.split(";")[0] ?? "", userId: body.user.id };
-}
-
-const as = ({ cookie, userId }: Device) => ({ Cookie: cookie, "Plan-User": userId });
-const read = (device: Device, since = 0) => send(getCopy, "GET", `/api/share?since=${since}`, undefined, as(device));
-const write = (device: Device, base: number, data: string) =>
-  send(putCopy, "PUT", "/api/share", { base, protectedKey: "a2V5", data }, as(device));
 
 /* ---- What it has to hold to ---- */
 

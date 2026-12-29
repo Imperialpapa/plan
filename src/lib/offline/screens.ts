@@ -12,6 +12,8 @@ export const SCREENS = [
   "/settings",
   "/login",
   "/signup",
+  "/reset",
+  "/recover",
   "/move",
   "/privacy",
 ];

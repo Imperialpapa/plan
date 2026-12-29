@@ -1,0 +1,15 @@
+.list > div {
+  padding-block: 14px;
+}
+
+.list > div + div {
+  border-top: 1px solid var(--line);
+}
+
+.list dt {
+  font-weight: 700;
+}
+
+.list dd {
+  margin: 0;
+}

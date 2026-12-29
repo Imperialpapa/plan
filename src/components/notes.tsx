@@ -9,9 +9,13 @@ import { useDevice } from "@/lib/device/use-device";
 import { useI18n } from "@/lib/i18n/client";
 import { decideOnRest, deleteOldAccount } from "@/lib/share/account";
 import { reasonOf } from "@/lib/share/api";
+import { deleteLocked, openWithEarlierPassword } from "@/lib/share/unlock";
 import { ActionButton } from "./action-button";
+import { Confirm } from "./confirm";
 import styles from "./notes.module.css";
 import { notify } from "./notices";
+import { PasswordForm } from "./password-form";
+import { Unfold } from "./unfold";
 
 /** What the person has to know or decide about where their plans are kept. Usually nothing. */
 export function Notes() {
@@ -54,6 +58,44 @@ export function Notes() {
                 {words.shareThem}
               </ActionButton>
               <ActionButton action={() => decideOnRest(false)}>{words.keepThem}</ActionButton>
+            </>
+          }
+        />
+      )}
+      {share && !share.needsLogin && share.locked > 0 && (
+        <Note
+          title={t.locked.title}
+          text={t.locked.text}
+          actions={
+            <>
+              <Unfold label={t.locked.open} className="button compact primary">
+                {({ cancel }) => (
+                  <PasswordForm
+                    email={share.email}
+                    label={t.locked.password}
+                    submitLabel={t.locked.submit}
+                    onSubmit={async (password) => {
+                      notify(t.locked.opened(await openWithEarlierPassword(password)));
+                      cancel();
+                    }}
+                    onCancel={cancel}
+                  />
+                )}
+              </Unfold>
+              <Confirm
+                label={t.locked.remove}
+                question={t.locked.removeAsk}
+                answers={[
+                  {
+                    label: t.locked.remove,
+                    action: async () => {
+                      await deleteLocked();
+                      notify(t.locked.removed);
+                    },
+                    isDanger: true,
+                  },
+                ]}
+              />
             </>
           }
         />

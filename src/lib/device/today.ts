@@ -8,7 +8,7 @@ export function getToday(now = new Date()): string {
 }
 
 /** Looks at the clock now and then, so a page left open moves on to the next day. */
-function subscribe(check: () => void) {
+export function watchClock(check: () => void) {
   const timer = setInterval(check, 30_000);
   document.addEventListener("visibilitychange", check);
   return () => {
@@ -17,4 +17,4 @@ function subscribe(check: () => void) {
   };
 }
 
-export const useToday = () => useSyncExternalStore(subscribe, getToday, getToday);
+export const useToday = () => useSyncExternalStore(watchClock, getToday, getToday);
