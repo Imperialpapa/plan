@@ -16,9 +16,11 @@ export function watchOpening() {
   const wanted = new Map<string, AbortController>();
   /** How long nothing may come before another connection is tried: this one may be dead without the browser noticing. */
   let patience = 3000;
-  /** When a file last came by itself, and when those that are fetched again last got further. */
+  /** When a file last came by itself. */
   let news = performance.now();
-  let sign = news;
+  /** The same for the files that are fetched again: when anything came, and when one got further than before. */
+  let pulse = news;
+  let progress = news;
   let isTrying = false;
   let isStartingOver = false;
   /** Shows components/late-notice.tsx. It isn't among the app's styles, because those may be missing too. */
@@ -60,19 +62,33 @@ export function watchOpening() {
     const address = addressOf(file)!;
     if (wanted.has(address)) return;
     let most = 0;
-    for (let attempt = 1; attempt <= 20 && !arrived.has(address); attempt++) {
+    /** How often in a row it was given up because nothing came, neither a file nor an error. */
+    let silences = 0;
+    for (let attempt = 1; attempt <= 30 && !arrived.has(address); attempt++) {
+      const begun = performance.now();
       const stop = new AbortController();
       wanted.set(address, stop);
-      // As long as something comes it goes on, however slow the line is.
-      const limit = Math.min(4000 * attempt, 20000);
-      let timer = setTimeout(() => stop.abort(), limit);
+      let isAnswered = false;
+      const ask = async (credentials: RequestCredentials) => {
+        try {
+          const answer = await fetch(address, { credentials, cache: "no-store", signal: stop.signal });
+          if (isAnswered) void answer.body?.cancel();
+          isAnswered = true;
+          return answer;
+        } catch (error) {
+          // The line is down rather than slow, so more patience with the other connection would only cost time.
+          if (!stop.signal.aborted) silences = 0;
+          throw error;
+        }
+      };
+      // As long as anything comes the line is slow, not dead, and this file may have to wait for the others.
+      const watch = setInterval(() => {
+        if (performance.now() - Math.max(begun, news, pulse) > Math.min(4000 * (silences + 1), 20000)) stop.abort();
+      }, 500);
       try {
-        const answer = await fetch(address, {
-          // Without cookies a request gets another connection than the ones before, which may be dead.
-          credentials: attempt % 2 ? "omit" : "same-origin",
-          cache: "no-store",
-          signal: stop.signal,
-        });
+        // Without cookies a request gets another connection than the ones before, which may be dead. After silence
+        // on that one too, nobody knows which of them works, so both are asked and the first to answer counts.
+        const answer = await (silences ? Promise.any([ask("omit"), ask("same-origin")]) : ask("omit"));
         if (answer.status === 404) return startOver();
         if (answer.ok) {
           const reader = answer.body!.getReader();
@@ -80,24 +96,27 @@ export function watchOpening() {
           let text = "";
           for (let part = await reader.read(); !part.done; part = await reader.read()) {
             text += decoder.decode(part.value, { stream: true });
+            pulse = performance.now();
             // A connection that breaks off at the same place again and again gets nowhere.
             if (text.length > most) {
               most = text.length;
-              sign = performance.now();
+              progress = pulse;
             }
-            clearTimeout(timer);
-            timer = setTimeout(() => stop.abort(), limit);
           }
           return put(file, address, text);
         }
       } catch {
         // The next attempt may work.
+        if (stop.signal.aborted) silences++;
       } finally {
-        clearTimeout(timer);
+        clearInterval(watch);
+        // Where both were asked, one of them may never have answered.
+        stop.abort();
       }
       if (arrived.has(address)) return;
+      const pause = Math.min(500 * 2 ** attempt, attempt < 10 ? 4000 : 10000);
       await new Promise((resolve) => {
-        setTimeout(resolve, Math.min(500 * 2 ** attempt, 4000));
+        setTimeout(resolve, begun + pause - performance.now());
         addEventListener("online", resolve, { once: true });
       });
     }
@@ -188,7 +207,7 @@ export function watchOpening() {
     if (left.length && !isTrying && now - news > patience) void tryAnother(left);
     // If no file is missing it takes longer, as the app may be about to draw.
     const limit = patience + (missing.length ? 3000 : 7000);
-    if (now - Math.max(news, sign) <= limit) return;
+    if (now - Math.max(news, progress) <= limit) return;
     if (isCutOff()) startOver();
     if (isGrey() && !notice.isConnected) document.head.append(notice);
   }, 500);

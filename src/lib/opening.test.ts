@@ -187,14 +187,97 @@ it("doesn't break off a file that comes slowly, but one that stops coming", asyn
   }
   expect(signals.map(({ aborted }) => aborted)).toEqual([false]);
   expect(isTold()).toBe(false);
-  await after(4100);
+  await after(3900);
+  expect(signals[0].aborted).toBe(false);
+  await after(700);
   expect(signals[0].aborted).toBe(true);
 
-  await after(1000);
   answers[1].enqueue(new TextEncoder().encode("done"));
   answers[1].close();
   await after(0);
   expect(ran).toEqual([`document.currentScript.setAttribute("src","${APP}");done`]);
+});
+
+it("lets a file wait for its turn as long as another one comes", async () => {
+  const { signals, answers } = slowServer();
+  files.forEach(fail);
+  for (let i = 0; i < 20; i++) {
+    await after(3000);
+    answers[0].enqueue(new TextEncoder().encode("a"));
+  }
+  expect(signals.map(({ aborted }) => aborted)).toEqual([false, false]);
+});
+
+it("takes a new connection each time one fails", async () => {
+  server = offline;
+  arrive(files[1]);
+  fail(files[0]);
+  await after(20_000);
+  const { calls } = vi.mocked(fetch).mock;
+  expect(calls.length).toBeGreaterThan(5);
+  // The page's own one, which has the cookies, may have died unnoticed.
+  expect(calls.every(([, init]) => init!.credentials === "omit")).toBe(true);
+});
+
+it("asks over both connections after silence, and takes the one that answers", async () => {
+  const signals: AbortSignal[] = [];
+  server = (address, { credentials, signal }) =>
+    new Promise((resolve, reject) => {
+      signals.push(signal!);
+      signal!.addEventListener("abort", () => reject(signal!.reason));
+      if (credentials === "same-origin") resolve(new Response(`text of ${address}`));
+    });
+  arrive(files[1]);
+  fail(files[0]);
+  await after(3900);
+  expect(signals.length).toBe(1);
+  await after(700);
+  expect(signals.length).toBe(3);
+  expect(ran.length).toBe(1);
+  expect(signals.every(({ aborted }) => aborted)).toBe(true);
+});
+
+it("doesn't wait for the silent one when the other one fails", async () => {
+  let isBack = false;
+  server = (address, { credentials, signal }) => {
+    // A new connection is met with silence once, and refused from then on until the line is back.
+    if (credentials === "omit" && vi.mocked(fetch).mock.calls.length > 1) {
+      return isBack ? Promise.resolve(new Response(`text of ${address}`)) : offline();
+    }
+    return new Promise((_, reject) => signal!.addEventListener("abort", () => reject(signal!.reason)));
+  };
+  arrive(files[1]);
+  fail(files[0]);
+  await after(30_000);
+  expect(ran.length).toBe(0);
+  isBack = true;
+  await after(5000);
+  expect(ran.length).toBe(1);
+});
+
+it("stops the slower one when both answer", async () => {
+  const cancelled: string[] = [];
+  server = async (address, { credentials, signal }) => {
+    // The first request is met with silence.
+    if (vi.mocked(fetch).mock.calls.length === 1) {
+      return new Promise((_, reject) => signal!.addEventListener("abort", () => reject(signal!.reason)));
+    }
+    await new Promise((resolve) => setTimeout(resolve, credentials === "omit" ? 100 : 200));
+    const body = new ReadableStream<Uint8Array>({
+      async pull(answer) {
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        answer.enqueue(new TextEncoder().encode(credentials));
+        answer.close();
+      },
+      cancel: () => void cancelled.push(credentials!),
+    });
+    return new Response(body);
+  };
+  arrive(files[1]);
+  fail(files[0]);
+  await after(6000);
+  expect(cancelled).toEqual(["same-origin"]);
+  expect(ran).toEqual([`document.currentScript.setAttribute("src","${APP}");omit`]);
 });
 
 it("leaves a slow connection alone as long as something arrives", async () => {
@@ -263,9 +346,9 @@ it("tells the person when the connection breaks off after a few characters every
 it("stops asking after a while", async () => {
   server = offline;
   files.forEach(fail);
-  await after(300_000);
+  await after(600_000);
   const { calls } = vi.mocked(fetch).mock;
-  expect(calls.length).toBe(40);
+  expect(calls.length).toBe(60);
 });
 
 it("reloads a page whose files are gone from the server, but only once", async () => {
